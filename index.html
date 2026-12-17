@@ -459,41 +459,49 @@
                     ts: item.ts || Date.now()
                 };
 
+                const localList = readLocalFeed();
+                writeLocalFeed([payload, ...localList.filter(x => x.id !== docId)].slice(0, 40));
+
                 if (!cloudReady) {
-                    const list = readLocalFeed();
-                    const next = [payload, ...list.filter(x => x.id !== docId)].slice(0, 40);
-                    writeLocalFeed(next);
                     return payload;
                 }
 
                 const feedCol = getPublicFeedColRef();
-                if (!feedCol) return null;
+                if (!feedCol) return payload;
                 await setDoc(doc(feedCol, docId), payload);
                 return payload;
             },
             async fetchFeedItems() {
                 await initCloudBackend();
+                const localList = readLocalFeed();
                 if (!cloudReady) {
-                    return readLocalFeed().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                    return localList.sort((a, b) => (b.ts || 0) - (a.ts || 0));
                 }
                 const feedCol = getPublicFeedColRef();
-                if (!feedCol) return [];
+                if (!feedCol) return localList.sort((a, b) => (b.ts || 0) - (a.ts || 0));
                 const snap = await getDocs(feedCol);
                 const items = [];
                 snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-                return items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                const mergedMap = new Map();
+                localList.forEach(x => { if (x && x.id) mergedMap.set(x.id, x); });
+                items.forEach(x => { if (x && x.id) mergedMap.set(x.id, x); });
+                const merged = Array.from(mergedMap.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                writeLocalFeed(merged.slice(0, 40));
+                return merged;
             },
             async deleteFeedItem(id) {
+                if (!id) return false;
+                const localNext = readLocalFeed().filter(x => String(x.id) !== String(id));
+                writeLocalFeed(localNext);
+
                 await initCloudBackend();
-                if (!id) return;
                 if (!cloudReady) {
-                    const next = readLocalFeed().filter(x => x.id !== id);
-                    writeLocalFeed(next);
-                    return;
+                    return true;
                 }
                 const feedCol = getPublicFeedColRef();
-                if (!feedCol) return;
-                await deleteDoc(doc(feedCol, id));
+                if (!feedCol) return true;
+                await deleteDoc(doc(feedCol, String(id)));
+                return true;
             }
         };
 
@@ -999,6 +1007,7 @@
         const STORAGE_KEY_ROLE = 'glo_tracker_active_role_v1';
         const STORAGE_KEY_ACTIVE_TAB = 'glo_tracker_active_tab_v1';
         const STORAGE_KEY_FEED_AUTOREFRESH = 'glo_tracker_feed_autorefresh_v1';
+        const STORAGE_KEY_DELETED_FEED_IDS = 'glo_tracker_deleted_feed_ids_v1';
         const DEFAULT_SETTINGS = {
             packPrice: 1220,
             sticksPerPack: 20,
@@ -1068,6 +1077,7 @@
         let leaderboardCache = [];
         let feedCache = [];
         let hiddenAuthors = [];
+        let deletedFeedIds = [];
         let lastMessageSentAt = 0;
         let lastMessageNormalized = '';
 
@@ -1401,6 +1411,11 @@
                     const parsedHidden = JSON.parse(rawHidden);
                     if (Array.isArray(parsedHidden)) hiddenAuthors = parsedHidden;
                 }
+                const rawDeletedFeed = readPersistedItem(STORAGE_KEY_DELETED_FEED_IDS, 'deletedFeedIds', null);
+                if (rawDeletedFeed) {
+                    const parsedDeleted = JSON.parse(rawDeletedFeed);
+                    if (Array.isArray(parsedDeleted)) deletedFeedIds = parsedDeleted.map(String);
+                }
             } catch (err) {
                 console.error('Ошибка загрузки данных:', err);
                 entries = [];
@@ -1420,6 +1435,7 @@
                 writePersistedItem(STORAGE_KEY_ENTRIES, 'entries', JSON.stringify(entries), entries);
                 writePersistedItem(STORAGE_KEY_ACHIEVEMENTS, 'achievements', JSON.stringify(unlockedBadges), unlockedBadges);
                 writePersistedItem('glo_tracker_hidden_authors_v1', 'hiddenAuthors', JSON.stringify(hiddenAuthors), hiddenAuthors);
+                writePersistedItem(STORAGE_KEY_DELETED_FEED_IDS, 'deletedFeedIds', JSON.stringify(deletedFeedIds), deletedFeedIds);
                 if (activeUserLogin && window.CloudAuth) {
                     window.CloudAuth.syncUserData(activeUserLogin, {
                         settings,
@@ -1699,6 +1715,8 @@
                     ts: Date.now()
                 });
                 if (item) {
+                    deletedFeedIds = deletedFeedIds.filter(x => x !== String(item.id));
+                    writePersistedItem(STORAGE_KEY_DELETED_FEED_IDS, 'deletedFeedIds', JSON.stringify(deletedFeedIds), deletedFeedIds);
                     feedCache = [item, ...feedCache.filter(x => x.id !== item.id)].slice(0, 40);
                     renderCommunityFeed();
                 }
@@ -1757,6 +1775,8 @@
                     ts: Date.now()
                 });
                 if (item) {
+                    deletedFeedIds = deletedFeedIds.filter(x => x !== String(item.id));
+                    writePersistedItem(STORAGE_KEY_DELETED_FEED_IDS, 'deletedFeedIds', JSON.stringify(deletedFeedIds), deletedFeedIds);
                     feedCache = [item, ...feedCache.filter(x => x.id !== item.id)].slice(0, 40);
                     renderCommunityFeed();
                 }
@@ -1782,17 +1802,28 @@
         }
 
         async function deleteFeedEntry(id) {
-            if (!id) return;
-            const target = feedCache.find(x => x.id === id);
+            const targetId = String(id || '');
+            if (!targetId) return;
+            const target = feedCache.find(x => String(x.id) === targetId);
             const isOwn = target && activeUserLogin && target.author && target.author.toLowerCase() === activeUserLogin.toLowerCase();
             if (!isOwn && !isCurrentUserAdmin()) {
                 showToast('Удалять чужие записи может только администратор');
                 return;
             }
-            feedCache = feedCache.filter(x => x.id !== id);
+
+            if (!deletedFeedIds.includes(targetId)) {
+                deletedFeedIds.push(targetId);
+            }
+            feedCache = feedCache.filter(x => String(x.id) !== targetId);
+            saveData();
             renderCommunityFeed();
+
             if (window.CloudAuth) {
-                await window.CloudAuth.deleteFeedItem(id);
+                try {
+                    await window.CloudAuth.deleteFeedItem(targetId);
+                } catch (err) {
+                    console.error('Delete feed item failed:', err);
+                }
             }
             showToast('Запись удалена');
         }
@@ -1837,7 +1868,8 @@
                     window.CloudAuth.fetchFeedItems()
                 ]);
                 leaderboardCache = Array.isArray(lb) ? lb : [];
-                feedCache = Array.isArray(feed) ? feed : [];
+                const deletedSet = new Set(deletedFeedIds.map(String));
+                feedCache = (Array.isArray(feed) ? feed : []).filter(item => item && !deletedSet.has(String(item.id)));
                 renderLeaderboard();
                 renderCommunityFeed();
             } catch (err) {
@@ -1953,7 +1985,11 @@
                 hiddenCountEl.textContent = String(hiddenAuthors.length);
             }
 
-            const visibleItems = feedCache.filter(item => !hiddenAuthors.includes(item.author)).slice(0, 25);
+            const deletedSet = new Set(deletedFeedIds.map(String));
+            const visibleItems = feedCache
+                .filter(item => item && !deletedSet.has(String(item.id)) && !hiddenAuthors.includes(item.author))
+                .slice(0, 25);
+
             if (!visibleItems.length) {
                 listEl.innerHTML = `<div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 text-center text-xs text-slate-500">Пока записей нет</div>`;
                 return;
