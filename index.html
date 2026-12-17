@@ -1073,6 +1073,73 @@
 
         const BLOCKED_WORDS = ['спам', 'казино', 'ставки', 'крипта', '18+', 'хуй', 'пизд', 'бля', 'сука', 'ебан', 'мудак', 'идиот'];
 
+        function readCookieFallback(key) {
+            try {
+                const match = document.cookie.match(new RegExp('(?:^|; )' + encodeURIComponent(key) + '=([^;]*)'));
+                return match ? decodeURIComponent(match[1]) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function writeCookieFallback(key, value) {
+            try {
+                const encoded = encodeURIComponent(String(value));
+                if (encoded.length > 3500) return;
+                document.cookie = `${encodeURIComponent(key)}=${encoded}; path=/; max-age=31536000; SameSite=Lax`;
+            } catch (e) {}
+        }
+
+        function readWindowMirror(bucket, fallback) {
+            try {
+                if (!window.name || !window.name.startsWith('GLO_MIRROR:')) return fallback;
+                const parsed = JSON.parse(window.name.slice('GLO_MIRROR:'.length));
+                return parsed && bucket in parsed ? parsed[bucket] : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function writeWindowMirror(bucket, value) {
+            try {
+                let current = {};
+                if (window.name && window.name.startsWith('GLO_MIRROR:')) {
+                    current = JSON.parse(window.name.slice('GLO_MIRROR:'.length)) || {};
+                }
+                current[bucket] = value;
+                const serialized = 'GLO_MIRROR:' + JSON.stringify(current);
+                if (serialized.length < 1800000) {
+                    window.name = serialized;
+                }
+            } catch (e) {}
+        }
+
+        function readPersistedItem(key, mirrorBucket, fallback) {
+            try {
+                const lsVal = localStorage.getItem(key);
+                if (lsVal !== null && lsVal !== undefined && lsVal !== '') {
+                    return lsVal;
+                }
+            } catch (e) {}
+            const mirrorVal = readWindowMirror(mirrorBucket, null);
+            if (mirrorVal !== null && mirrorVal !== undefined) {
+                return typeof mirrorVal === 'string' ? mirrorVal : JSON.stringify(mirrorVal);
+            }
+            const cookieVal = readCookieFallback(key);
+            if (cookieVal !== null && cookieVal !== '') {
+                return cookieVal;
+            }
+            return fallback;
+        }
+
+        function writePersistedItem(key, mirrorBucket, rawStringValue, mirrorValue) {
+            try {
+                localStorage.setItem(key, rawStringValue);
+            } catch (e) {}
+            writeWindowMirror(mirrorBucket, mirrorValue);
+            writeCookieFallback(key, rawStringValue);
+        }
+
         function init() {
             loadData();
             hydrateFromLocalAccountIfNeeded();
@@ -1085,18 +1152,20 @@
                 refreshCommunityTab();
             }
             setInterval(renderCleanTimer, 1000);
+            window.addEventListener('pagehide', () => saveData());
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') {
+                    saveData();
+                }
+            });
         }
 
         function hydrateFromLocalAccountIfNeeded() {
             if (!activeUserLogin) return;
             try {
-                const rawAccounts = localStorage.getItem('glo_tracker_local_accounts_v1');
-                let accounts = rawAccounts ? JSON.parse(rawAccounts) : null;
-                if (!accounts && window.name && window.name.startsWith('GLO_MIRROR:')) {
-                    const parsed = JSON.parse(window.name.slice('GLO_MIRROR:'.length));
-                    accounts = parsed?.accounts || null;
-                }
-                if (!accounts) return;
+                const rawAccounts = readPersistedItem('glo_tracker_local_accounts_v1', 'accounts', null);
+                if (!rawAccounts) return;
+                const accounts = JSON.parse(rawAccounts);
                 const key = encodeURIComponent(activeUserLogin.trim().toLowerCase());
                 const rec = accounts[key];
                 if (!rec) return;
@@ -1242,6 +1311,8 @@
                 localStorage.removeItem(STORAGE_KEY_SESSION);
                 localStorage.removeItem(STORAGE_KEY_ROLE);
             } catch (e) {}
+            writeWindowMirror('session', '');
+            writeWindowMirror('role', 'user');
             updateAuthUI();
             showToast('Вы вышли из аккаунта');
         }
@@ -1297,58 +1368,35 @@
 
         function loadData() {
             try {
-                let savedTab = localStorage.getItem(STORAGE_KEY_ACTIVE_TAB);
-                if (!savedTab) savedTab = readWindowMirror('activeTab', 'home');
+                const savedTab = readPersistedItem(STORAGE_KEY_ACTIVE_TAB, 'activeTab', 'home');
                 if (['home', 'stats', 'feed', 'settings'].includes(savedTab)) {
                     currentTab = savedTab;
                 }
-                let savedAutoRefresh = localStorage.getItem(STORAGE_KEY_FEED_AUTOREFRESH);
-                if (savedAutoRefresh === null) {
-                    const mirrorAuto = readWindowMirror('feedAutoRefresh', null);
-                    if (typeof mirrorAuto === 'boolean') feedAutoRefreshEnabled = mirrorAuto;
-                } else {
-                    feedAutoRefreshEnabled = savedAutoRefresh !== '0' && savedAutoRefresh !== 'false';
-                }
-                let savedSession = localStorage.getItem(STORAGE_KEY_SESSION);
-                if (!savedSession) savedSession = readWindowMirror('session', '');
+                const savedAutoRefresh = readPersistedItem(STORAGE_KEY_FEED_AUTOREFRESH, 'feedAutoRefresh', '1');
+                feedAutoRefreshEnabled = savedAutoRefresh !== '0' && savedAutoRefresh !== 'false';
+
+                const savedSession = readPersistedItem(STORAGE_KEY_SESSION, 'session', '');
                 if (savedSession) {
                     activeUserLogin = savedSession;
                 }
-                let savedRole = localStorage.getItem(STORAGE_KEY_ROLE);
-                if (!savedRole) savedRole = readWindowMirror('role', 'user');
+                const savedRole = readPersistedItem(STORAGE_KEY_ROLE, 'role', 'user');
                 if (savedRole === 'admin' || savedRole === 'user') {
                     activeUserRole = savedRole;
                 }
-                let rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
-                if (!rawSettings) {
-                    const mirrorSettings = readWindowMirror('settings', null);
-                    if (mirrorSettings) rawSettings = JSON.stringify(mirrorSettings);
-                }
+                const rawSettings = readPersistedItem(STORAGE_KEY_SETTINGS, 'settings', null);
                 if (rawSettings) {
                     settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
                 }
-                let rawEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
-                if (!rawEntries) {
-                    const mirrorEntries = readWindowMirror('entries', null);
-                    if (mirrorEntries) rawEntries = JSON.stringify(mirrorEntries);
-                }
+                const rawEntries = readPersistedItem(STORAGE_KEY_ENTRIES, 'entries', null);
                 if (rawEntries) {
                     entries = JSON.parse(rawEntries);
                     if (!Array.isArray(entries)) entries = [];
                 }
-                let rawBadges = localStorage.getItem(STORAGE_KEY_ACHIEVEMENTS);
-                if (!rawBadges) {
-                    const mirrorBadges = readWindowMirror('achievements', null);
-                    if (mirrorBadges) rawBadges = JSON.stringify(mirrorBadges);
-                }
+                const rawBadges = readPersistedItem(STORAGE_KEY_ACHIEVEMENTS, 'achievements', null);
                 if (rawBadges) {
                     unlockedBadges = JSON.parse(rawBadges) || {};
                 }
-                let rawHidden = localStorage.getItem('glo_tracker_hidden_authors_v1');
-                if (!rawHidden) {
-                    const mirrorHidden = readWindowMirror('hiddenAuthors', null);
-                    if (mirrorHidden) rawHidden = JSON.stringify(mirrorHidden);
-                }
+                const rawHidden = readPersistedItem('glo_tracker_hidden_authors_v1', 'hiddenAuthors', null);
                 if (rawHidden) {
                     const parsedHidden = JSON.parse(rawHidden);
                     if (Array.isArray(parsedHidden)) hiddenAuthors = parsedHidden;
@@ -1362,24 +1410,16 @@
 
         function saveData(summary = null) {
             try {
-                localStorage.setItem(STORAGE_KEY_ACTIVE_TAB, currentTab);
-                localStorage.setItem(STORAGE_KEY_FEED_AUTOREFRESH, feedAutoRefreshEnabled ? '1' : '0');
-                writeWindowMirror('activeTab', currentTab);
-                writeWindowMirror('feedAutoRefresh', feedAutoRefreshEnabled);
+                writePersistedItem(STORAGE_KEY_ACTIVE_TAB, 'activeTab', currentTab, currentTab);
+                writePersistedItem(STORAGE_KEY_FEED_AUTOREFRESH, 'feedAutoRefresh', feedAutoRefreshEnabled ? '1' : '0', feedAutoRefreshEnabled);
                 if (activeUserLogin) {
-                    localStorage.setItem(STORAGE_KEY_SESSION, activeUserLogin);
-                    localStorage.setItem(STORAGE_KEY_ROLE, activeUserRole);
-                    writeWindowMirror('session', activeUserLogin);
-                    writeWindowMirror('role', activeUserRole);
+                    writePersistedItem(STORAGE_KEY_SESSION, 'session', activeUserLogin, activeUserLogin);
+                    writePersistedItem(STORAGE_KEY_ROLE, 'role', activeUserRole, activeUserRole);
                 }
-                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-                localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
-                localStorage.setItem(STORAGE_KEY_ACHIEVEMENTS, JSON.stringify(unlockedBadges));
-                localStorage.setItem('glo_tracker_hidden_authors_v1', JSON.stringify(hiddenAuthors));
-                writeWindowMirror('settings', settings);
-                writeWindowMirror('entries', entries);
-                writeWindowMirror('achievements', unlockedBadges);
-                writeWindowMirror('hiddenAuthors', hiddenAuthors);
+                writePersistedItem(STORAGE_KEY_SETTINGS, 'settings', JSON.stringify(settings), settings);
+                writePersistedItem(STORAGE_KEY_ENTRIES, 'entries', JSON.stringify(entries), entries);
+                writePersistedItem(STORAGE_KEY_ACHIEVEMENTS, 'achievements', JSON.stringify(unlockedBadges), unlockedBadges);
+                writePersistedItem('glo_tracker_hidden_authors_v1', 'hiddenAuthors', JSON.stringify(hiddenAuthors), hiddenAuthors);
                 if (activeUserLogin && window.CloudAuth) {
                     window.CloudAuth.syncUserData(activeUserLogin, {
                         settings,
@@ -1979,10 +2019,7 @@
             const nextTab = validTabs.includes(tabName) ? tabName : 'home';
             currentTab = nextTab;
             if (shouldPersist) {
-                try {
-                    localStorage.setItem(STORAGE_KEY_ACTIVE_TAB, currentTab);
-                    writeWindowMirror('activeTab', currentTab);
-                } catch (e) {}
+                writePersistedItem(STORAGE_KEY_ACTIVE_TAB, 'activeTab', currentTab, currentTab);
             }
             validTabs.forEach(t => {
                 const section = document.getElementById(`tab-${t}`);
