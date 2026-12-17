@@ -1,1270 +1,2190 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Glo Tracker" />
-  <title>Glo Tracker</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Glo Tracker">
+    <meta name="theme-color" content="#090d16">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23090d16'/%3E%3C/linearGradient%3E%3ClinearGradient id='em' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='90' r='54' fill='url(%23em)' fill-opacity='0.18' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M64 92l18 18 34-36' fill='none' stroke='%2334d399' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23090d16'/%3E%3C/linearGradient%3E%3ClinearGradient id='em' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='90' r='54' fill='url(%23em)' fill-opacity='0.18' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M64 92l18 18 34-36' fill='none' stroke='%2334d399' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <title>Glo Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Native iOS feel & Safe Area Support */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            overscroll-behavior-y: none;
+        }
+        .pt-safe {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+        .pb-safe {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
+        .pb-tabbar {
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230b1220'/%3E%3Ccircle cx='60' cy='60' r='36' fill='none' stroke='%2310b981' stroke-width='10'/%3E%3Cpath d='M44 62l11 11 22-24' fill='none' stroke='%2334d399' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b1220'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2310b981' stroke-width='14'/%3E%3Cpath d='M66 93l16 16 34-36' fill='none' stroke='%2334d399' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+        /* Haptic-like button press animation */
+        .pressable {
+            transition: transform 0.12s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.12s ease;
+        }
+        .pressable:active {
+            transform: scale(0.96);
+            filter: brightness(1.08);
+        }
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      color-scheme: dark;
-    }
-    body {
-      background-color: #070b14;
-      color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      padding-bottom: 88px;
-    }
-    .card {
-      background: #111827;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 20px;
-    }
-    .hidden-tab {
-      display: none !important;
-    }
-  </style>
+        /* Smooth fade-in for tabs */
+        .tab-pane {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast animation */
+        .toast-enter {
+            animation: toastSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translate(-50%, -16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* Subtle glassmorphism for tab bar */
+        .glass-bar {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+    </style>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let db = null;
+        let auth = null;
+        let currentUid = null;
+        let cloudReady = false;
+
+        async function initCloudBackend() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUid = auth.currentUser?.uid || null;
+                cloudReady = Boolean(currentUid);
+            } catch (err) {
+                console.error('Cloud init error:', err);
+            }
+        }
+
+        function getProfileDocRef(loginKey) {
+            if (!db || !currentUid || !loginKey) return null;
+            return doc(db, 'artifacts', appId, 'users', currentUid, 'glo_profiles', loginKey);
+        }
+
+        function getPublicLeaderboardColRef() {
+            if (!db || !currentUid) return null;
+            return collection(db, 'artifacts', appId, 'public', 'data', 'glo_leaderboard');
+        }
+
+        function getPublicFeedColRef() {
+            if (!db || !currentUid) return null;
+            return collection(db, 'artifacts', appId, 'public', 'data', 'glo_community_feed');
+        }
+
+        async function hashPassword(login, password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(`${login.toLowerCase()}::${password}`);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        window.CloudAuth = {
+            isReady: () => cloudReady,
+            async registerUser(login, password, initialPayload) {
+                await initCloudBackend();
+                if (!cloudReady) throw new Error('Облако недоступно');
+                const key = encodeURIComponent(login.trim().toLowerCase());
+                const ref = getProfileDocRef(key);
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    throw new Error('Такой логин уже занят');
+                }
+                const passHash = await hashPassword(login.trim(), password);
+                const record = {
+                    login: login.trim(),
+                    passHash,
+                    role: 'user',
+                    updatedAt: Date.now(),
+                    data: initialPayload
+                };
+                const lbCol = getPublicLeaderboardColRef();
+                if (lbCol) {
+                    const existingLbSnap = await getDocs(lbCol);
+                    if (existingLbSnap.size === 0) {
+                        record.role = 'admin';
+                    }
+                }
+                await setDoc(ref, record);
+                return { login: login.trim(), role: record.role, data: initialPayload };
+            },
+            async loginUser(login, password) {
+                await initCloudBackend();
+                if (!cloudReady) throw new Error('Облако недоступно');
+                const key = encodeURIComponent(login.trim().toLowerCase());
+                const ref = getProfileDocRef(key);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) {
+                    throw new Error('Пользователь не найден');
+                }
+                const record = snap.data();
+                const passHash = await hashPassword(login.trim(), password);
+                if (record.passHash !== passHash) {
+                    throw new Error('Неверный пароль');
+                }
+                let role = record.role || 'user';
+                if (!record.role) {
+                    const lbCol = getPublicLeaderboardColRef();
+                    if (lbCol) {
+                        const lbSnap = await getDocs(lbCol);
+                        if (lbSnap.size === 0) {
+                            role = 'admin';
+                            await setDoc(ref, { ...record, role: 'admin' });
+                        }
+                    }
+                }
+                return { login: record.login || login.trim(), role, data: record.data || {} };
+            },
+            async syncUserData(login, payload, summary = null) {
+                if (!cloudReady || !login) return;
+                try {
+                    const key = encodeURIComponent(login.trim().toLowerCase());
+                    const ref = getProfileDocRef(key);
+                    const snap = await getDoc(ref);
+                    const existing = snap.exists() ? snap.data() : {};
+                    const role = existing.role || (window.getActiveUserRole ? window.getActiveUserRole() : 'user');
+                    await setDoc(ref, {
+                        ...existing,
+                        login: login.trim(),
+                        role,
+                        updatedAt: Date.now(),
+                        data: payload
+                    });
+
+                    if (summary) {
+                        const lbCol = getPublicLeaderboardColRef();
+                        if (lbCol) {
+                            await setDoc(doc(lbCol, key), {
+                                login: login.trim(),
+                                role,
+                                savedCount: summary.savedCount || 0,
+                                savedMoney: Math.round(summary.savedMoney || 0),
+                                currentStreak: summary.currentStreak || 0,
+                                currency: summary.currency || '₸',
+                                updatedAt: Date.now()
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.error('Sync error:', err);
+                }
+            },
+            async setMemberRole(targetLogin, newRole) {
+                await initCloudBackend();
+                if (!cloudReady || !targetLogin) return false;
+                const safeRole = newRole === 'admin' ? 'admin' : 'user';
+                const key = encodeURIComponent(targetLogin.trim().toLowerCase());
+                const ref = getProfileDocRef(key);
+                if (ref) {
+                    const snap = await getDoc(ref);
+                    if (snap.exists()) {
+                        const current = snap.data();
+                        await setDoc(ref, { ...current, role: safeRole, updatedAt: Date.now() });
+                    }
+                }
+                const lbCol = getPublicLeaderboardColRef();
+                if (lbCol) {
+                    const lbDocRef = doc(lbCol, key);
+                    const lbSnap = await getDoc(lbDocRef);
+                    if (lbSnap.exists()) {
+                        await setDoc(lbDocRef, { ...lbSnap.data(), role: safeRole, updatedAt: Date.now() });
+                    }
+                }
+                return true;
+            },
+            async fetchLeaderboard() {
+                await initCloudBackend();
+                const lbCol = getPublicLeaderboardColRef();
+                if (!lbCol) return [];
+                const snap = await getDocs(lbCol);
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                return items.sort((a, b) => (b.savedCount || 0) - (a.savedCount || 0));
+            },
+            async postFeedItem(item) {
+                await initCloudBackend();
+                const feedCol = getPublicFeedColRef();
+                if (!feedCol) return null;
+                const docId = item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                const payload = {
+                    id: docId,
+                    author: item.author,
+                    kind: item.kind, // 'event' | 'message'
+                    text: item.text,
+                    ts: item.ts || Date.now()
+                };
+                await setDoc(doc(feedCol, docId), payload);
+                return payload;
+            },
+            async fetchFeedItems() {
+                await initCloudBackend();
+                const feedCol = getPublicFeedColRef();
+                if (!feedCol) return [];
+                const snap = await getDocs(feedCol);
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                return items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            },
+            async deleteFeedItem(id) {
+                await initCloudBackend();
+                const feedCol = getPublicFeedColRef();
+                if (!feedCol || !id) return;
+                await deleteDoc(doc(feedCol, id));
+            }
+        };
+
+        initCloudBackend();
+    </script>
 </head>
-<body class="min-h-screen antialiased">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Экран входа / регистрации -->
-  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="card w-full max-w-md p-6 space-y-5">
-      <div class="space-y-1">
-        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-          Glo Tracker · Аккаунт
-        </div>
-        <h1 id="auth-title" class="text-2xl font-bold text-white">Вход в профиль</h1>
-        <p class="text-sm text-slate-400">
-          Логин и пароль сохраняют статистику, уровни, достижения и доступ в общую ленту.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button id="tab-login" type="button" class="py-2 rounded-lg text-sm font-semibold bg-slate-800 text-white">
-          Вход
-        </button>
-        <button id="tab-register" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-400">
-          Регистрация
-        </button>
-      </div>
-
-      <form id="auth-form" class="space-y-4">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1.5">Логин</label>
-          <input
-            id="auth-login"
-            type="text"
-            autocomplete="username"
-            placeholder="Например, vomux"
-            class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-400"
-            required
-          />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1.5">Пароль</label>
-          <input
-            id="auth-password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Минимум 4 символа"
-            class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-400"
-            required
-          />
-        </div>
-
-        <div id="auth-status" class="hidden text-sm rounded-xl px-3.5 py-2.5"></div>
-
-        <button
-          id="auth-submit"
-          type="submit"
-          class="w-full py-3.5 rounded-xl font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 active:scale-[0.99] transition"
-        >
-          Войти
-        </button>
-      </form>
-
-      <div class="text-xs text-slate-500 pt-1">
-        Первый зарегистрированный аккаунт на устройстве автоматически получает роль <span class="text-slate-300 font-medium">Админ</span>.
-      </div>
-    </div>
-  </div>
-
-  <!-- Основное приложение -->
-  <div id="app-shell" class="hidden max-w-md mx-auto px-4 pt-5 space-y-4">
-    <!-- Шапка профиля -->
-    <div class="flex items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <span id="current-user-badge" class="text-sm font-bold text-white">Пользователь</span>
-          <span id="current-role-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300">
-            Пользователь
-          </span>
-        </div>
-        <div id="current-date-label" class="text-xs text-slate-400 mt-0.5"></div>
-      </div>
-      <button
-        id="logout-btn"
-        type="button"
-        class="text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700"
-      >
-        Выйти
-      </button>
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed top-safe left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-800/95 border border-slate-700/80 text-sm font-medium text-white shadow-xl backdrop-blur-md whitespace-nowrap">
+        Сохранено
     </div>
 
-    <!-- ВКЛАДКА: ГЛАВНАЯ -->
-    <section id="view-home" class="space-y-4">
-      <div class="card p-4 space-y-2">
-        <div class="flex items-center justify-between text-xs text-slate-400">
-          <span>Мысль при входе</span>
-          <button id="next-tip-btn" type="button" class="text-emerald-400 hover:underline">Ещё факт ↻</button>
-        </div>
-        <p id="daily-tip-text" class="text-sm text-slate-200 leading-relaxed"></p>
-      </div>
-
-      <div class="card p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-xs text-slate-400">Чисто уже</div>
-            <div id="clean-timer-value" class="text-xl font-bold text-emerald-400">0 мин</div>
-          </div>
-          <div class="text-right">
-            <div class="text-xs text-slate-400">1 стик</div>
-            <div id="stick-price-pill" class="text-sm font-bold text-slate-200">61 ₸</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 pt-1 text-center">
-          <div class="bg-slate-900/90 rounded-2xl p-2.5">
-            <div class="text-[11px] text-slate-400">Экономия</div>
-            <div id="home-saved-money" class="text-sm font-bold text-emerald-400 mt-0.5">0 ₸</div>
-            <div id="home-saved-count" class="text-[11px] text-slate-500">0 шт</div>
-          </div>
-          <div class="bg-slate-900/90 rounded-2xl p-2.5">
-            <div class="text-[11px] text-slate-400">Лишних</div>
-            <div id="home-wasted-money" class="text-sm font-bold text-rose-400 mt-0.5">0 ₸</div>
-            <div id="home-wasted-count" class="text-[11px] text-slate-500">0 шт</div>
-          </div>
-          <div class="bg-slate-900/90 rounded-2xl p-2.5">
-            <div class="text-[11px] text-slate-400">Баланс дня</div>
-            <div id="home-balance" class="text-sm font-bold text-white mt-0.5">0 ₸</div>
-            <div id="home-streak-mini" class="text-[11px] text-emerald-400/90">Серия: 0 дн.</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <button
-          id="btn-resisted"
-          type="button"
-          class="w-full p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-left shadow-lg active:scale-[0.99] transition"
-        >
-          <div class="flex items-center justify-between">
+    <!-- Auth Gate Modal / Screen (Login + Password for Multi-User Access) -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#090d16]/95 backdrop-blur-md p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
             <div>
-              <div class="text-lg font-extrabold text-white">Устоял (+1)</div>
-              <div class="text-xs text-emerald-100">Хотел стик, но удержался</div>
+                <span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-400">Glo Tracker · Аккаунт</span>
+                <h2 id="auth-title" class="text-xl font-bold text-white mt-1">Вход в профиль</h2>
+                <p id="auth-subtitle" class="text-xs text-slate-400 mt-1">Логин и пароль сохранят вашу статистику в облаке и позволят пользоваться другим людям отдельно.</p>
             </div>
-            <div id="count-resisted-today" class="text-2xl font-black text-white bg-black/20 px-3.5 py-1.5 rounded-xl">0</div>
-          </div>
-        </button>
 
-        <button
-          id="btn-wasted"
-          type="button"
-          class="w-full p-4 rounded-2xl bg-gradient-to-r from-orange-600 to-rose-600 text-left shadow-lg active:scale-[0.99] transition"
-        >
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-lg font-extrabold text-white">Лишняя (+1)</div>
-              <div class="text-xs text-rose-100">От скуки / подряд / сверх нормы</div>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-950 border border-slate-800">
+                <button id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition-colors">Вход</button>
+                <button id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-semibold text-slate-400 transition-colors">Регистрация</button>
             </div>
-            <div id="count-wasted-today" class="text-2xl font-black text-white bg-black/20 px-3.5 py-1.5 rounded-xl">0</div>
-          </div>
-        </button>
 
-        <button
-          id="btn-undo"
-          type="button"
-          class="w-full py-2.5 rounded-xl bg-slate-800/80 text-xs font-semibold text-slate-300 hover:bg-slate-800"
-        >
-          ↩ Отменить последнее действие
-        </button>
-      </div>
+            <div class="flex flex-col gap-3">
+                <div>
+                    <label for="auth-login-input" class="block text-xs font-medium text-slate-300 mb-1">Логин</label>
+                    <input id="auth-login-input" type="text" autocomplete="username" placeholder="введите ваш логин" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="auth-password-input" class="block text-xs font-medium text-slate-300 mb-1">Пароль</label>
+                    <input id="auth-password-input" type="password" autocomplete="current-password" placeholder="минимум 4 символа" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
 
-      <div id="victory-feedback" class="hidden card p-3.5 border-emerald-500/40 bg-emerald-950/25 space-y-2">
-        <div id="victory-text" class="text-sm text-emerald-200 font-medium"></div>
-        <button id="victory-boost-btn" type="button" class="text-xs font-semibold text-emerald-400 hover:underline">
-          Закрепить победу ✨
-        </button>
-      </div>
+            <div id="auth-error-msg" class="hidden rounded-xl bg-rose-950/60 border border-rose-800/60 px-3 py-2 text-xs text-rose-300"></div>
 
-      <!-- Цель и уровень -->
-      <div class="card p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-xs text-slate-400">Уровень</div>
-            <div id="level-name" class="text-base font-bold text-white">Новичок</div>
-          </div>
-          <div class="text-right">
-            <div class="text-xs text-slate-400">Цель накопления</div>
-            <div id="goal-amount-label" class="text-sm font-bold text-emerald-400">100 000 ₸</div>
-          </div>
+            <button id="auth-submit-btn" onclick="submitAuthForm()" class="pressable w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white shadow-lg shadow-emerald-950/50 transition-colors">
+                Войти
+            </button>
         </div>
-
-        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
-          <div id="goal-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <div class="flex items-center justify-between text-xs text-slate-400">
-          <span id="goal-percent-label">0% выполнено</span>
-          <span id="next-level-hint"></span>
-        </div>
-
-        <div id="forecast-label" class="text-xs text-slate-300 bg-slate-900/80 rounded-xl p-2.5">
-          Прогноз за год: 0 ₸ (0 пачек)
-        </div>
-      </div>
-
-      <!-- Полученные достижения на главной -->
-      <div class="card p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div class="text-sm font-bold text-white">Открытые достижения</div>
-          <div id="home-ach-counter" class="text-xs text-emerald-400 font-semibold">0 / 15</div>
-        </div>
-        <div id="home-achievements-list" class="flex flex-wrap gap-2">
-          <span class="text-xs text-slate-500">Пока открытых наград нет — первое «Устоял» откроет старт!</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ВКЛАДКА: ЛЕНТА -->
-    <section id="view-feed" class="hidden-tab space-y-4">
-      <div class="card p-4 space-y-3">
-        <div class="text-sm font-bold text-white">Таблица лидеров (сэкономлено)</div>
-        <div id="leaderboard-list" class="space-y-2"></div>
-      </div>
-
-      <div id="admin-roles-panel" class="hidden card p-4 space-y-3 border-amber-500/30">
-        <div class="text-sm font-bold text-amber-300">Управление ролями (Админ)</div>
-        <div id="admin-users-list" class="space-y-2"></div>
-      </div>
-
-      <div class="card p-4 space-y-3">
-        <div class="text-sm font-bold text-white">Написать в ленту</div>
-        <form id="feed-form" class="flex gap-2">
-          <input
-            id="feed-input"
-            type="text"
-            maxlength="180"
-            placeholder="Короткое сообщение или мотивация..."
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400"
-          />
-          <button
-            type="submit"
-            class="px-4 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm hover:bg-emerald-300"
-          >
-            Отправить
-          </button>
-        </form>
-        <div id="feed-error" class="hidden text-xs text-rose-400"></div>
-      </div>
-
-      <div class="card p-4 space-y-3">
-        <div class="text-sm font-bold text-white">Лента событий и сообщений</div>
-        <div id="feed-list" class="space-y-2.5"></div>
-      </div>
-    </section>
-
-    <!-- ВКЛАДКА: СТАТИСТИКА -->
-    <section id="view-stats" class="hidden-tab space-y-4">
-      <div class="grid grid-cols-4 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button data-period="day" type="button" class="period-btn py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white">День</button>
-        <button data-period="week" type="button" class="period-btn py-2 rounded-lg text-xs font-semibold text-slate-400">Неделя</button>
-        <button data-period="month" type="button" class="period-btn py-2 rounded-lg text-xs font-semibold text-slate-400">Месяц</button>
-        <button data-period="year" type="button" class="period-btn py-2 rounded-lg text-xs font-semibold text-slate-400">Год</button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div class="card p-3.5">
-          <div class="text-xs text-slate-400">Серия без лишних</div>
-          <div id="stat-current-streak" class="text-xl font-bold text-emerald-400 mt-1">0 дн.</div>
-          <div id="stat-best-streak" class="text-xs text-slate-500 mt-0.5">Рекорд: 0 дн.</div>
-        </div>
-        <div class="card p-3.5">
-          <div class="text-xs text-slate-400">Итог за период</div>
-          <div id="stat-period-balance" class="text-xl font-bold text-white mt-1">0 ₸</div>
-          <div id="stat-period-counts" class="text-xs text-slate-500 mt-0.5">0 удержано · 0 лишних</div>
-        </div>
-      </div>
-
-      <div class="card p-4 space-y-3">
-        <div class="text-sm font-bold text-white">По времени суток («Лишняя»)</div>
-        <div id="tod-bars" class="space-y-2.5"></div>
-      </div>
-
-      <div class="card p-4 space-y-3">
-        <div class="text-sm font-bold text-white">Все достижения</div>
-        <div id="all-achievements-list" class="space-y-2"></div>
-      </div>
-
-      <div class="card p-4 space-y-3">
-        <div class="text-sm font-bold text-white">Последние записи</div>
-        <div id="history-list" class="space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- ВКЛАДКА: НАСТРОЙКИ -->
-    <section id="view-settings" class="hidden-tab space-y-4">
-      <div class="card p-4 space-y-3.5">
-        <div class="text-sm font-bold text-white">Параметры расчёта</div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Цена пачки</label>
-          <input id="set-pack-price" type="number" min="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" />
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Стиков в пачке</label>
-          <input id="set-sticks-per-pack" type="number" min="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" />
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Валюта</label>
-          <select id="set-currency" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
-            <option value="₸">₸ (Тенге)</option>
-            <option value="₽">₽ (Рубли)</option>
-            <option value="$">$ (USD)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Начало нового дня (час)</label>
-          <input id="set-day-start" type="number" min="0" max="12" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" />
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Цель накопления</label>
-          <input id="set-goal" type="number" min="100" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" />
-        </div>
-
-        <button id="save-settings-btn" type="button" class="w-full py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm hover:bg-emerald-300">
-          Сохранить настройки
-        </button>
-        <div id="settings-saved-msg" class="hidden text-xs text-emerald-400">Настройки сохранены</div>
-      </div>
-
-      <div class="card p-4 space-y-2.5">
-        <div class="text-sm font-bold text-white">Резервная копия и сброс</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="export-json-btn" type="button" class="py-2.5 rounded-xl bg-slate-800 text-xs font-semibold text-white">Экспорт JSON</button>
-          <button id="import-json-btn" type="button" class="py-2.5 rounded-xl bg-slate-800 text-xs font-semibold text-white">Импорт JSON</button>
-        </div>
-        <input id="import-file-input" type="file" accept="application/json" class="hidden" />
-        <button id="reset-data-btn" type="button" class="w-full py-2.5 rounded-xl bg-rose-950/70 border border-rose-800/50 text-xs font-semibold text-rose-300">
-          Сбросить статистику профиля
-        </button>
-      </div>
-    </section>
-  </div>
-
-  <!-- Нижняя навигация -->
-  <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-[#0b1120]/95 backdrop-blur border-t border-slate-800">
-    <div class="max-w-md mx-auto grid grid-cols-4 py-2 px-2">
-      <button data-tab="home" type="button" class="nav-btn flex flex-col items-center py-1 text-emerald-400">
-        <span class="text-base">🏠</span>
-        <span class="text-[11px] font-semibold mt-0.5">Главная</span>
-      </button>
-      <button data-tab="feed" type="button" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-base">💬</span>
-        <span class="text-[11px] font-medium mt-0.5">Лента</span>
-      </button>
-      <button data-tab="stats" type="button" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-base">📊</span>
-        <span class="text-[11px] font-medium mt-0.5">Статистика</span>
-      </button>
-      <button data-tab="settings" type="button" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-base">⚙️</span>
-        <span class="text-[11px] font-medium mt-0.5">Настройки</span>
-      </button>
     </div>
-  </nav>
 
-  <script>
-    const STORAGE_KEYS = {
-      USERS: "glo_tracker_users_v1",
-      SESSION: "glo_tracker_session_v1",
-      FEED: "glo_tracker_feed_v1",
-      HIDDEN_FEED: "glo_tracker_hidden_feed_v1"
-    };
+    <!-- Main Scrollable Content Area -->
+    <main class="flex-1 w-full max-w-md mx-auto px-4 pt-safe pb-tabbar">
 
-    const TIPS = [
-      "Острая волна тяги к стику обычно длится 3–5 минут — если переключиться на воду или короткую паузу, пик часто спадает сам.",
-      "Курение «на автомате» или подряд чаще связано с паузой в задаче или скукой, а не с реальной потребностью.",
-      "Каждый удержанный стик — это прямой вклад в общую копилку без потери фокуса на текущих делах.",
-      "Замечая время суток, когда чаще всего тянет на лишний стик, проще заранее подготовить альтернативу.",
-      "Небольшой, но регулярный контроль над привычкой работает надёжнее резких рывков с последующим срывом."
-    ];
-
-    const LEVELS = [
-      { min: 0, title: "Новичок" },
-      { min: 10000, title: "Держу строй" },
-      { min: 30000, title: "Контроль" },
-      { min: 60000, title: "Кремень" },
-      { min: 100000, title: "Сотка взята" }
-    ];
-
-    const ACHIEVEMENTS = [
-      { id: "first_resist", title: "Первый шаг", desc: "Удержать 1 стик", check: (u) => statsOf(u).resistedTotal >= 1 },
-      { id: "resist_5", title: "Пятёрка", desc: "Удержать 5 стиков", check: (u) => statsOf(u).resistedTotal >= 5 },
-      { id: "resist_10", title: "Десятка", desc: "Удержать 10 стиков", check: (u) => statsOf(u).resistedTotal >= 10 },
-      { id: "resist_25", title: "Двадцать пять", desc: "Удержать 25 стиков", check: (u) => statsOf(u).resistedTotal >= 25 },
-      { id: "resist_50", title: "Полтинник", desc: "Удержать 50 стиков", check: (u) => statsOf(u).resistedTotal >= 50 },
-      { id: "resist_100", title: "Первая сотня", desc: "Удержать 100 стиков", check: (u) => statsOf(u).resistedTotal >= 100 },
-      { id: "resist_250", title: "Марафонец", desc: "Удержать 250 стиков", check: (u) => statsOf(u).resistedTotal >= 250 },
-      { id: "resist_500", title: "Легенда", desc: "Удержать 500 стиков", check: (u) => statsOf(u).resistedTotal >= 500 },
-      { id: "streak_3_r", title: "Три подряд", desc: "3 «Устоял» подряд без «Лишней»", check: (u) => maxResistedInRow(u) >= 3 },
-      { id: "streak_5_r", title: "Снайпер", desc: "5 «Устоял» подряд без «Лишней»", check: (u) => maxResistedInRow(u) >= 5 },
-      { id: "streak_10_r", title: "Железная воля", desc: "10 «Устоял» подряд без «Лишней»", check: (u) => maxResistedInRow(u) >= 10 },
-      { id: "saved_5k", title: "5 000 в копилке", desc: "Накопить 5 000 ед. валюты", check: (u) => statsOf(u).savedMoney >= 5000 },
-      { id: "saved_25k", title: "Четверть сотни", desc: "Накопить 25 000 ед. валюты", check: (u) => statsOf(u).savedMoney >= 25000 },
-      { id: "saved_50k", title: "Полпути", desc: "Накопить 50 000 ед. валюты", check: (u) => statsOf(u).savedMoney >= 50000 },
-      { id: "saved_100k", title: "Сотка есть!", desc: "Накопить 100 000 ед. валюты", check: (u) => statsOf(u).savedMoney >= 100000 }
-    ];
-
-    const FORBIDDEN_WORDS = ["спам", "казино", "ставки", "http://", "https://", "t.me/"];
-
-    let authMode = "login";
-    let activeTab = "home";
-    let activePeriod = "day";
-    let tipIndex = Math.floor(Math.random() * TIPS.length);
-    let lastPostAt = 0;
-
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (_) {
-        return fallback;
-      }
-    }
-
-    function saveJson(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (_) {}
-    }
-
-    function hashPassword(pwd) {
-      let h = 2166136261;
-      for (let i = 0; i < pwd.length; i++) {
-        h ^= pwd.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return (h >>> 0).toString(16);
-    }
-
-    function createDefaultUser(login, password, role = "user") {
-      return {
-        login,
-        passwordHash: hashPassword(password),
-        role,
-        createdAt: Date.now(),
-        settings: {
-          packPrice: 1220,
-          sticksPerPack: 20,
-          currency: "₸",
-          dayStartHour: 4,
-          goalAmount: 100000
-        },
-        entries: [],
-        unlockedAchievements: {}
-      };
-    }
-
-    function getUsers() {
-      return loadJson(STORAGE_KEYS.USERS, {});
-    }
-
-    function saveUsers(users) {
-      saveJson(STORAGE_KEYS.USERS, users);
-    }
-
-    function getCurrentLogin() {
-      return loadJson(STORAGE_KEYS.SESSION, null);
-    }
-
-    function setCurrentLogin(login) {
-      saveJson(STORAGE_KEYS.SESSION, login);
-    }
-
-    function getCurrentUser() {
-      const login = getCurrentLogin();
-      if (!login) return null;
-      const users = getUsers();
-      return users[login] || null;
-    }
-
-    function updateCurrentUser(mutator) {
-      const login = getCurrentLogin();
-      if (!login) return null;
-      const users = getUsers();
-      const user = users[login];
-      if (!user) return null;
-      mutator(user);
-      users[login] = user;
-      saveUsers(users);
-      return user;
-    }
-
-    function getStickPrice(user) {
-      const price = Number(user.settings?.packPrice) || 1220;
-      const sticks = Number(user.settings?.sticksPerPack) || 20;
-      return Math.max(1, Math.round(price / Math.max(1, sticks)));
-    }
-
-    function getLogicalDayKey(ts, dayStartHour = 4) {
-      const shifted = new Date(ts - dayStartHour * 3600 * 1000);
-      const y = shifted.getFullYear();
-      const m = String(shifted.getMonth() + 1).padStart(2, "0");
-      const d = String(shifted.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function statsOf(user) {
-      const stickPrice = getStickPrice(user);
-      const entries = Array.isArray(user.entries) ? user.entries : [];
-      const dayStart = Number(user.settings?.dayStartHour ?? 4);
-      const todayKey = getLogicalDayKey(Date.now(), dayStart);
-
-      let resistedTotal = 0;
-      let wastedTotal = 0;
-      let resistedToday = 0;
-      let wastedToday = 0;
-
-      for (const item of entries) {
-        const isToday = getLogicalDayKey(item.ts, dayStart) === todayKey;
-        if (item.type === "resist") {
-          resistedTotal += 1;
-          if (isToday) resistedToday += 1;
-        } else if (item.type === "waste") {
-          wastedTotal += 1;
-          if (isToday) wastedToday += 1;
-        }
-      }
-
-      const savedMoney = resistedTotal * stickPrice;
-      const wastedMoney = wastedTotal * stickPrice;
-      const todaySavedMoney = resistedToday * stickPrice;
-      const todayWastedMoney = wastedToday * stickPrice;
-
-      return {
-        stickPrice,
-        resistedTotal,
-        wastedTotal,
-        resistedToday,
-        wastedToday,
-        savedMoney,
-        wastedMoney,
-        balanceTotal: savedMoney - wastedMoney,
-        todaySavedMoney,
-        todayWastedMoney,
-        todayBalance: todaySavedMoney - todayWastedMoney
-      };
-    }
-
-    function maxResistedInRow(user) {
-      const entries = [...(user.entries || [])].sort((a, b) => a.ts - b.ts);
-      let cur = 0;
-      let best = 0;
-      for (const e of entries) {
-        if (e.type === "resist") {
-          cur += 1;
-          if (cur > best) best = cur;
-        } else {
-          cur = 0;
-        }
-      }
-      return best;
-    }
-
-    function calculateStreaks(user) {
-      const dayStart = Number(user.settings?.dayStartHour ?? 4);
-      const entries = [...(user.entries || [])].sort((a, b) => a.ts - b.ts);
-      if (!entries.length) {
-        return { currentStreak: 0, bestStreak: 0 };
-      }
-
-      const byDay = new Map();
-      for (const e of entries) {
-        const key = getLogicalDayKey(e.ts, dayStart);
-        if (!byDay.has(key)) byDay.set(key, { resist: 0, waste: 0 });
-        const d = byDay.get(key);
-        if (e.type === "resist") d.resist += 1;
-        if (e.type === "waste") d.waste += 1;
-      }
-
-      const dayKeys = [...byDay.keys()].sort();
-      let bestStreak = 0;
-      let running = 0;
-      for (const k of dayKeys) {
-        const info = byDay.get(k);
-        if (info.waste === 0 && info.resist > 0) {
-          running += 1;
-          if (running > bestStreak) bestStreak = running;
-        } else if (info.waste > 0) {
-          running = 0;
-        }
-      }
-
-      const todayKey = getLogicalDayKey(Date.now(), dayStart);
-      let currentStreak = 0;
-      let cursor = new Date(`${todayKey}T12:00:00`);
-      for (let i = 0; i < 365; i++) {
-        const y = cursor.getFullYear();
-        const m = String(cursor.getMonth() + 1).padStart(2, "0");
-        const d = String(cursor.getDate()).padStart(2, "0");
-        const key = `${y}-${m}-${d}`;
-        const info = byDay.get(key);
-        if (info && info.waste > 0) {
-          break;
-        }
-        if (info && info.resist > 0) {
-          currentStreak += 1;
-        } else if (i > 0) {
-          break;
-        }
-        cursor.setDate(cursor.getDate() - 1);
-      }
-
-      return { currentStreak, bestStreak };
-    }
-
-    function calculateAnnualForecast(user) {
-      const s = statsOf(user);
-      const entries = user.entries || [];
-      if (!entries.length) return { money: 0, packs: 0 };
-      const firstTs = Math.min(...entries.map((e) => e.ts));
-      const daysElapsed = Math.max(1, (Date.now() - firstTs) / (24 * 3600 * 1000));
-      const perDayMoney = s.savedMoney / daysElapsed;
-      const annualMoney = Math.round(perDayMoney * 365);
-      const packs = Math.round(annualMoney / Math.max(1, Number(user.settings?.packPrice) || 1220));
-      return { money: annualMoney, packs };
-    }
-
-    function syncAchievements(user) {
-      let newlyUnlocked = [];
-      for (const ach of ACHIEVEMENTS) {
-        if (!user.unlockedAchievements[ach.id] && ach.check(user)) {
-          user.unlockedAchievements[ach.id] = Date.now();
-          newlyUnlocked.push(ach);
-        }
-      }
-      return newlyUnlocked;
-    }
-
-    function addFeedItem(author, role, text, kind = "message") {
-      const feed = loadJson(STORAGE_KEYS.FEED, []);
-      feed.unshift({
-        id: `f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        author,
-        role,
-        text,
-        kind,
-        ts: Date.now()
-      });
-      saveJson(STORAGE_KEYS.FEED, feed.slice(0, 100));
-    }
-
-    function setAuthStatus(msg, isError = false) {
-      const el = document.getElementById("auth-status");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove("hidden", "bg-rose-950/70", "text-rose-300", "border", "border-rose-700/50", "bg-emerald-950/70", "text-emerald-300");
-      if (isError) {
-        el.classList.add("bg-rose-950/70", "text-rose-300", "border", "border-rose-700/50");
-      } else {
-        el.classList.add("bg-emerald-950/70", "text-emerald-300", "border", "border-emerald-700/50");
-      }
-    }
-
-    function switchAuthMode(mode) {
-      authMode = mode;
-      const isLogin = mode === "login";
-      document.getElementById("auth-title").textContent = isLogin ? "Вход в профиль" : "Регистрация профиля";
-      document.getElementById("auth-submit").textContent = isLogin ? "Войти" : "Создать аккаунт";
-      document.getElementById("tab-login").className = isLogin
-        ? "py-2 rounded-lg text-sm font-semibold bg-slate-800 text-white"
-        : "py-2 rounded-lg text-sm font-semibold text-slate-400";
-      document.getElementById("tab-register").className = !isLogin
-        ? "py-2 rounded-lg text-sm font-semibold bg-slate-800 text-white"
-        : "py-2 rounded-lg text-sm font-semibold text-slate-400";
-      document.getElementById("auth-status").classList.add("hidden");
-    }
-
-    function handleAuthSubmit(e) {
-      e.preventDefault();
-      const loginInput = document.getElementById("auth-login");
-      const pwdInput = document.getElementById("auth-password");
-      const login = (loginInput.value || "").trim().toLowerCase();
-      const password = pwdInput.value || "";
-
-      if (login.length < 2) {
-        setAuthStatus("Введите логин минимум из 2 символов.", true);
-        return;
-      }
-      if (password.length < 4) {
-        setAuthStatus("Пароль должен быть не короче 4 символов.", true);
-        return;
-      }
-
-      const users = getUsers();
-      const pwdHash = hashPassword(password);
-
-      if (authMode === "register") {
-        if (users[login]) {
-          setAuthStatus("Такой логин уже занят. Выберите другой или войдите.", true);
-          return;
-        }
-        const isFirstUser = Object.keys(users).length === 0;
-        users[login] = createDefaultUser(login, password, isFirstUser ? "admin" : "user");
-        saveUsers(users);
-        setCurrentLogin(login);
-        addFeedItem(login, users[login].role, `присоединился к трекеру`, "event");
-        showApp();
-        return;
-      }
-
-      const existing = users[login];
-      if (!existing) {
-        setAuthStatus("Пользователь не найден. Переключитесь на «Регистрация» для создания аккаунта.", true);
-        return;
-      }
-      if (existing.passwordHash !== pwdHash) {
-        setAuthStatus("Неверный пароль.", true);
-        return;
-      }
-
-      setCurrentLogin(login);
-      showApp();
-    }
-
-    function showApp() {
-      const user = getCurrentUser();
-      if (!user) {
-        document.getElementById("auth-screen").classList.remove("hidden");
-        document.getElementById("app-shell").classList.add("hidden");
-        document.getElementById("bottom-nav").classList.add("hidden");
-        return;
-      }
-      document.getElementById("auth-screen").classList.add("hidden");
-      document.getElementById("app-shell").classList.remove("hidden");
-      document.getElementById("bottom-nav").classList.remove("hidden");
-      renderAll();
-    }
-
-    function switchTab(tabName) {
-      activeTab = tabName;
-      const map = {
-        home: "view-home",
-        feed: "view-feed",
-        stats: "view-stats",
-        settings: "view-settings"
-      };
-      Object.entries(map).forEach(([key, id]) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden-tab", key !== tabName);
-      });
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        const active = btn.dataset.tab === tabName;
-        btn.classList.toggle("text-emerald-400", active);
-        btn.classList.toggle("text-slate-400", !active);
-      });
-      renderAll();
-    }
-
-    function renderCleanTimer() {
-      const user = getCurrentUser();
-      const el = document.getElementById("clean-timer-value");
-      if (!user || !el) return;
-      const wastes = (user.entries || []).filter((e) => e.type === "waste").sort((a, b) => b.ts - a.ts);
-      const anchorTs = wastes.length ? wastes[0].ts : (user.createdAt || Date.now());
-      const diffMins = Math.max(0, Math.floor((Date.now() - anchorTs) / 60000));
-      if (diffMins < 60) {
-        el.textContent = `${diffMins} мин`;
-      } else {
-        const hours = Math.floor(diffMins / 60);
-        const mins = diffMins % 60;
-        el.textContent = `${hours} ч ${mins} мин`;
-      }
-    }
-
-    function renderAll() {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const s = statsOf(user);
-      const cur = user.settings?.currency || "₸";
-      const goal = Math.max(100, Number(user.settings?.goalAmount) || 100000);
-      const streaks = calculateStreaks(user);
-      const forecast = calculateAnnualForecast(user);
-
-      document.getElementById("current-user-badge").textContent = user.login;
-      const roleBadge = document.getElementById("current-role-badge");
-      if (user.role === "admin") {
-        roleBadge.textContent = "Админ";
-        roleBadge.className = "text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/20 text-amber-300";
-      } else {
-        roleBadge.textContent = "Пользователь";
-        roleBadge.className = "text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300";
-      }
-
-      document.getElementById("current-date-label").textContent = new Date().toLocaleDateString("ru-RU", {
-        weekday: "long",
-        day: "numeric",
-        month: "long"
-      });
-
-      document.getElementById("daily-tip-text").textContent = TIPS[tipIndex % TIPS.length];
-      document.getElementById("stick-price-pill").textContent = `${s.stickPrice} ${cur}`;
-      document.getElementById("home-saved-money").textContent = `${s.todaySavedMoney.toLocaleString("ru-RU")} ${cur}`;
-      document.getElementById("home-saved-count").textContent = `${s.resistedToday} шт`;
-      document.getElementById("home-wasted-money").textContent = `${s.todayWastedMoney.toLocaleString("ru-RU")} ${cur}`;
-      document.getElementById("home-wasted-count").textContent = `${s.wastedToday} шт`;
-      document.getElementById("home-balance").textContent = `${s.todayBalance >= 0 ? "+" : ""}${s.todayBalance.toLocaleString("ru-RU")} ${cur}`;
-      document.getElementById("home-streak-mini").textContent = `Серия: ${streaks.currentStreak} дн.`;
-
-      document.getElementById("count-resisted-today").textContent = String(s.resistedToday);
-      document.getElementById("count-wasted-today").textContent = String(s.wastedToday);
-
-      renderCleanTimer();
-
-      let currentLevel = LEVELS[0];
-      let nextLevel = null;
-      for (let i = 0; i < LEVELS.length; i++) {
-        if (s.savedMoney >= LEVELS[i].min) {
-          currentLevel = LEVELS[i];
-          nextLevel = LEVELS[i + 1] || null;
-        }
-      }
-
-      document.getElementById("level-name").textContent = currentLevel.title;
-      document.getElementById("goal-amount-label").textContent = `${goal.toLocaleString("ru-RU")} ${cur}`;
-      const pct = Math.min(100, Math.round((s.savedMoney / goal) * 100));
-      document.getElementById("goal-progress-bar").style.width = `${pct}%`;
-      document.getElementById("goal-percent-label").textContent = `${pct}% от цели (${s.savedMoney.toLocaleString("ru-RU")} ${cur})`;
-      document.getElementById("next-level-hint").textContent = nextLevel
-        ? `До «${nextLevel.title}»: ${Math.max(0, nextLevel.min - s.savedMoney).toLocaleString("ru-RU")} ${cur}`
-        : "Максимальный уровень";
-
-      document.getElementById("forecast-label").textContent =
-        `Прогноз за год: ${forecast.money.toLocaleString("ru-RU")} ${cur} (${forecast.packs} пачек)`;
-
-      const unlockedIds = Object.keys(user.unlockedAchievements || {});
-      document.getElementById("home-ach-counter").textContent = `${unlockedIds.length} / ${ACHIEVEMENTS.length}`;
-      const homeAchContainer = document.getElementById("home-achievements-list");
-      if (!unlockedIds.length) {
-        homeAchContainer.innerHTML = `<span class="text-xs text-slate-500">Пока открытых наград нет — первое «Устоял» откроет старт!</span>`;
-      } else {
-        homeAchContainer.innerHTML = unlockedIds
-          .map((id) => ACHIEVEMENTS.find((a) => a.id === id))
-          .filter(Boolean)
-          .map((a) => `<span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-medium">🏅 ${a.title}</span>`)
-          .join("");
-      }
-
-      renderStats(user, s, cur, streaks);
-      renderFeed(user, cur);
-      renderSettingsInputs(user);
-    }
-
-    function renderStats(user, s, cur, streaks) {
-      document.getElementById("stat-current-streak").textContent = `${streaks.currentStreak} дн.`;
-      document.getElementById("stat-best-streak").textContent = `Рекорд: ${streaks.bestStreak} дн.`;
-
-      const now = Date.now();
-      const ranges = {
-        day: 24 * 3600 * 1000,
-        week: 7 * 24 * 3600 * 1000,
-        month: 30 * 24 * 3600 * 1000,
-        year: 365 * 24 * 3600 * 1000
-      };
-      const cutoff = now - (ranges[activePeriod] || ranges.day);
-      const filtered = (user.entries || []).filter((e) => e.ts >= cutoff);
-
-      let rCount = 0;
-      let wCount = 0;
-      const tod = {
-        "Утро (06–12)": 0,
-        "День (12–18)": 0,
-        "Вечер (18–00)": 0,
-        "Ночь (00–06)": 0
-      };
-
-      for (const item of filtered) {
-        if (item.type === "resist") rCount += 1;
-        if (item.type === "waste") {
-          wCount += 1;
-          const hr = new Date(item.ts).getHours();
-          if (hr >= 6 && hr < 12) tod["Утро (06–12)"] += 1;
-          else if (hr >= 12 && hr < 18) tod["День (12–18)"] += 1;
-          else if (hr >= 18) tod["Вечер (18–00)"] += 1;
-          else tod["Ночь (00–06)"] += 1;
-        }
-      }
-
-      const bal = (rCount - wCount) * s.stickPrice;
-      document.getElementById("stat-period-balance").textContent = `${bal >= 0 ? "+" : ""}${bal.toLocaleString("ru-RU")} ${cur}`;
-      document.getElementById("stat-period-counts").textContent = `${rCount} удержано · ${wCount} лишних`;
-
-      const maxTod = Math.max(1, ...Object.values(tod));
-      document.getElementById("tod-bars").innerHTML = Object.entries(tod)
-        .map(([label, val]) => {
-          const width = Math.round((val / maxTod) * 100);
-          return `
-            <div>
-              <div class="flex justify-between text-xs text-slate-300 mb-1">
-                <span>${label}</span>
-                <span>${val} шт</span>
-              </div>
-              <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-                <div class="h-full bg-rose-400" style="width:${width}%"></div>
-              </div>
+        <!-- ==================== TAB 1: ГЛАВНАЯ ==================== -->
+        <section id="tab-home" class="tab-pane flex flex-col gap-4">
+            <!-- Header & Price Pill -->
+            <div class="flex items-center justify-between pt-1">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-white">Сегодня</h1>
+                    <p id="today-date-label" class="text-xs text-slate-400 mt-0.5">—</p>
+                </div>
+                <div class="px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center gap-1.5">
+                    <span class="text-xs text-slate-400">1 стик:</span>
+                    <span id="price-per-stick-pill" class="text-xs font-semibold text-slate-100">61 ₸</span>
+                </div>
             </div>
-          `;
-        })
-        .join("");
 
-      document.getElementById("all-achievements-list").innerHTML = ACHIEVEMENTS.map((a) => {
-        const unlockedTs = user.unlockedAchievements?.[a.id];
-        return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border ${unlockedTs ? "border-emerald-500/30" : "border-slate-800"}">
-            <div>
-              <div class="text-xs font-bold ${unlockedTs ? "text-emerald-300" : "text-slate-400"}">${unlockedTs ? "✅" : "🔒"} ${a.title}</div>
-              <div class="text-[11px] text-slate-500">${a.desc}</div>
+            <!-- Live "Чисто уже" Timer Strip -->
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800/90 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span class="text-xs font-medium text-slate-300">Чисто уже</span>
+                </div>
+                <span id="clean-timer-value" class="text-sm font-bold text-emerald-400 tabular-nums">0 мин</span>
             </div>
-            <div class="text-[11px] text-slate-400">${unlockedTs ? new Date(unlockedTs).toLocaleDateString("ru-RU") : "Закрыто"}</div>
-          </div>
-        `;
-      }).join("");
 
-      const recent = [...(user.entries || [])].sort((a, b) => b.ts - a.ts).slice(0, 12);
-      document.getElementById("history-list").innerHTML = recent.length
-        ? recent.map((item) => {
-            const isResist = item.type === "resist";
-            return `
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/70 text-xs">
-                <span class="${isResist ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold"}">
-                  ${isResist ? `Устоял (+${s.stickPrice} ${cur})` : `Лишняя (-${s.stickPrice} ${cur})`}
-                </span>
-                <span class="text-slate-400">${new Date(item.ts).toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
-              </div>
-            `;
-          }).join("")
-        : `<div class="text-xs text-slate-500">Записей пока нет</div>`;
-    }
+            <!-- Interactive Note on App Open (Neutral, Insightful, Non-Preachy) -->
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-800/80 px-4 py-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-400">Мысль при входе</span>
+                    <button onclick="cycleOpenNote()" class="pressable text-[11px] font-medium text-slate-400 hover:text-slate-200 transition-colors">
+                        Ещё факт ↻
+                    </button>
+                </div>
+                <p id="open-note-text" class="text-xs text-slate-300 leading-relaxed">
+                    —
+                </p>
+            </div>
 
-    function renderFeed(currentUser, cur) {
-      const users = getUsers();
-      const lbList = Object.values(users)
-        .map((u) => ({ login: u.login, role: u.role, saved: statsOf(u).savedMoney }))
-        .sort((a, b) => b.saved - a.saved);
+            <!-- Interactive Resisted Feedback Banner (Appears after pressing "Устоял (+1)") -->
+            <div id="saved-interactive-banner" class="hidden rounded-2xl bg-emerald-950/50 border border-emerald-500/35 px-4 py-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-emerald-300">Минус один импульс засчитан</span>
+                    <button onclick="dismissSavedBanner()" class="text-[11px] text-emerald-400/75 hover:text-emerald-200">Скрыть</button>
+                </div>
+                <p id="saved-interactive-message" class="text-xs text-emerald-100/90 leading-snug"></p>
+                <div class="flex items-center gap-2 pt-0.5">
+                    <button onclick="boostSavedPulse()" class="pressable px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200">
+                        Закрепить победу ✨
+                    </button>
+                    <span id="saved-streak-mini" class="text-[11px] text-emerald-400/80 tabular-nums"></span>
+                </div>
+            </div>
 
-      document.getElementById("leaderboard-list").innerHTML = lbList.map((item, idx) => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-slate-400">#${idx + 1}</span>
-            <span class="font-semibold text-white">${item.login}</span>
-            ${item.role === "admin" ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">Админ</span>` : ""}
-          </div>
-          <span class="font-bold text-emerald-400">${item.saved.toLocaleString("ru-RU")} ${cur}</span>
+            <!-- Today's Summary Card -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-5 shadow-lg">
+                <div class="grid grid-cols-2 gap-4 pb-4 border-b border-slate-800/80">
+                    <div>
+                        <div class="text-xs font-medium text-slate-400 mb-1">Экономия</div>
+                        <div id="today-saved-money" class="text-2xl font-bold text-emerald-400 tabular-nums">0 ₸</div>
+                        <div id="today-saved-count-sub" class="text-xs text-emerald-500/80 mt-0.5">0 шт</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs font-medium text-slate-400 mb-1">Перерасход</div>
+                        <div id="today-extra-money" class="text-2xl font-bold text-rose-400 tabular-nums">0 ₸</div>
+                        <div id="today-extra-count-sub" class="text-xs text-rose-500/80 mt-0.5">0 шт</div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-3.5">
+                    <span class="text-sm text-slate-400 font-medium">Баланс за день</span>
+                    <span id="today-net-balance" class="text-lg font-bold text-slate-200 tabular-nums">0 ₸</span>
+                </div>
+            </div>
+
+            <!-- Two Large Thumb-Friendly Action Buttons -->
+            <div class="flex flex-col gap-3">
+                <!-- Saved / Resisted Button -->
+                <button id="btn-saved" onclick="logEvent('saved')" class="pressable w-full rounded-3xl p-5 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-900/40 border border-emerald-400/20 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5 text-left">
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-xl font-bold leading-tight">Устоял (+1)</div>
+                            <div class="text-xs text-emerald-100/85 mt-0.5">Хотел, но не покурил</div>
+                        </div>
+                    </div>
+                    <div class="bg-black/20 rounded-2xl px-3.5 py-2 min-w-[3.2rem] text-center">
+                        <span id="btn-saved-count" class="text-2xl font-extrabold tabular-nums">0</span>
+                    </div>
+                </button>
+
+                <!-- Extra / Unnecessary Stick Button -->
+                <button id="btn-extra" onclick="logEvent('extra')" class="pressable w-full rounded-3xl p-5 bg-gradient-to-br from-orange-500 to-rose-600 text-white shadow-lg shadow-rose-900/40 border border-rose-400/20 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5 text-left">
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-xl font-bold leading-tight">Лишняя (+1)</div>
+                            <div class="text-xs text-orange-100/85 mt-0.5">От нечего делать / подряд</div>
+                        </div>
+                    </div>
+                    <div class="bg-black/20 rounded-2xl px-3.5 py-2 min-w-[3.2rem] text-center">
+                        <span id="btn-extra-count" class="text-2xl font-extrabold tabular-nums">0</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Goal (100,000 ₸), Rank & Annual Forecast Card -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Уровень</div>
+                        <div id="home-rank-title" class="text-base font-bold text-white mt-0.5">Новичок</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[11px] text-slate-400">Цель</div>
+                        <div id="home-goal-target" class="text-sm font-bold text-emerald-400 tabular-nums">100 000 ₸</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span id="home-goal-current" class="text-slate-300 font-semibold tabular-nums">Накоплено: 0 ₸</span>
+                        <span id="home-goal-pct" class="text-emerald-400 font-bold tabular-nums">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div id="home-goal-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div id="home-next-step-hint" class="text-[11px] text-slate-400 mt-1.5">До следующего уровня: 10 000 ₸</div>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-400">Прогноз за год:</span>
+                    <span id="home-yearly-forecast" class="font-semibold text-slate-200 tabular-nums text-right">0 ₸ (0 пачек)</span>
+                </div>
+            </div>
+
+            <!-- Unlocked Achievements Strip on Home Screen -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-300">Полученные достижения</span>
+                    <button onclick="switchTab('stats')" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition-colors">
+                        <span id="home-achievements-counter">0 / 16</span> →
+                    </button>
+                </div>
+                <div id="home-achievements-list" class="flex flex-wrap gap-1.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Subtle Undo Button -->
+            <div class="flex justify-center pt-1">
+                <button id="btn-undo" onclick="undoLastEvent()" class="pressable px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800/80 flex items-center gap-2 disabled:opacity-35 disabled:pointer-events-none">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4"/>
+                    </svg>
+                    <span id="undo-label">Отменить последнее</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: СТАТИСТИКА ==================== -->
+        <section id="tab-stats" class="tab-pane hidden flex-col gap-4">
+            <div class="pt-1">
+                <h1 class="text-2xl font-bold tracking-tight text-white">Статистика</h1>
+            </div>
+
+            <!-- Period Switcher -->
+            <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+                <button onclick="setStatsPeriod('day')" data-period="day" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">День</button>
+                <button onclick="setStatsPeriod('week')" data-period="week" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">Неделя</button>
+                <button onclick="setStatsPeriod('month')" data-period="month" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">Месяц</button>
+                <button onclick="setStatsPeriod('year')" data-period="year" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">Год</button>
+            </div>
+
+            <!-- Streak & Best Record Card -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
+                    <div class="text-xs font-medium text-slate-400">Без лишних подряд</div>
+                    <div id="stat-current-streak" class="text-xl font-extrabold text-emerald-400 mt-1 tabular-nums">0 дн.</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Текущая серия</div>
+                </div>
+                <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
+                    <div class="text-xs font-medium text-slate-400">Лучший рекорд</div>
+                    <div id="stat-best-streak" class="text-xl font-extrabold text-amber-400 mt-1 tabular-nums">0 дн.</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Максимум дней</div>
+                </div>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
+                    <div class="text-xs font-medium text-slate-400">Сэкономил</div>
+                    <div id="stat-saved-money" class="text-xl font-bold text-emerald-400 mt-1 tabular-nums">0 ₸</div>
+                    <div id="stat-saved-count" class="text-xs text-slate-400 mt-1 tabular-nums">0 шт</div>
+                </div>
+                <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
+                    <div class="text-xs font-medium text-slate-400">Лишних</div>
+                    <div id="stat-extra-money" class="text-xl font-bold text-rose-400 mt-1 tabular-nums">0 ₸</div>
+                    <div id="stat-extra-count" class="text-xs text-slate-400 mt-1 tabular-nums">0 шт</div>
+                </div>
+            </div>
+
+            <!-- Net Balance & Annual Forecast Card -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-medium text-slate-400">Итоговый баланс</div>
+                        <div id="stat-period-label" class="text-[11px] text-slate-500 mt-0.5">За сегодня</div>
+                    </div>
+                    <div id="stat-net-money" class="text-2xl font-extrabold tabular-nums text-slate-200">0 ₸</div>
+                </div>
+                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Годовой прогноз:</span>
+                    <span id="stat-yearly-forecast" class="font-semibold text-emerald-400 tabular-nums">0 ₸ (0 пачек)</span>
+                </div>
+            </div>
+
+            <!-- Simple Comparison Bar Visualization -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
+                <div class="flex items-center justify-between text-xs font-medium mb-2.5">
+                    <span class="text-emerald-400">Устоял: <span id="bar-saved-pct">0%</span></span>
+                    <span class="text-rose-400">Лишние: <span id="bar-extra-pct">0%</span></span>
+                </div>
+                <div class="w-full h-4 rounded-full bg-slate-800 overflow-hidden flex">
+                    <div id="bar-saved-fill" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                    <div id="bar-extra-fill" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div id="bar-empty-hint" class="text-center text-xs text-slate-500 mt-2 hidden">Нет записей за этот период</div>
+            </div>
+
+            <!-- Time of Day Breakdown (Утро / День / Вечер / Ночь) -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-slate-200">По времени суток</h2>
+                    <span class="text-[11px] text-slate-500">«Лишняя» / «Устоял»</span>
+                </div>
+                <div id="time-of-day-breakdown" class="flex flex-col gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Achievements / Badges Grid -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-slate-200">Достижения</h2>
+                    <span id="achievements-counter" class="text-xs font-semibold text-amber-400 tabular-nums">0 / 16</span>
+                </div>
+                <div id="achievements-grid" class="grid grid-cols-2 gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Recent Logs -->
+            <div class="flex flex-col gap-2.5">
+                <h2 class="text-sm font-semibold text-slate-300 px-1">Последние записи</h2>
+                <div id="recent-logs-list" class="flex flex-col gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: НАСТРОЙКИ ==================== -->
+        <section id="tab-settings" class="tab-pane hidden flex-col gap-5">
+            <div class="pt-1">
+                <h1 class="text-2xl font-bold tracking-tight text-white">Настройки</h1>
+            </div>
+
+            <!-- Pack & Calculation Settings -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 divide-y divide-slate-800/80 overflow-hidden">
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <label for="input-pack-price" class="text-sm font-medium text-slate-200">Цена пачки</label>
+                    <input id="input-pack-price" type="number" inputmode="decimal" min="1" step="any" class="w-28 text-right bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" onchange="saveSettingsFromUI()">
+                </div>
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <label for="input-sticks-per-pack" class="text-sm font-medium text-slate-200">Стиков в пачке</label>
+                    <input id="input-sticks-per-pack" type="number" inputmode="numeric" min="1" step="1" class="w-28 text-right bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" onchange="saveSettingsFromUI()">
+                </div>
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <label for="input-goal-amount" class="text-sm font-medium text-slate-200 block">Цель накопления</label>
+                        <span class="text-[11px] text-slate-500">По умолчанию 100 000</span>
+                    </div>
+                    <input id="input-goal-amount" type="number" inputmode="decimal" min="100" step="any" class="w-28 text-right bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" onchange="saveSettingsFromUI()">
+                </div>
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <label for="input-currency" class="text-sm font-medium text-slate-200">Валюта</label>
+                    <select id="input-currency" class="w-28 text-right bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" onchange="saveSettingsFromUI()">
+                        <option value="₸">₸ (Тенге)</option>
+                        <option value="₽">₽ (Рубль)</option>
+                        <option value="$">$ (USD)</option>
+                        <option value="€">€ (EUR)</option>
+                    </select>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <label for="input-day-start" class="text-sm font-medium text-slate-200 block">Начало нового дня</label>
+                        <span class="text-[11px] text-slate-500">Записи до этого часа идут в прошлый день</span>
+                    </div>
+                    <select id="input-day-start" class="w-24 text-right bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" onchange="saveSettingsFromUI()">
+                        <option value="0">00:00</option>
+                        <option value="1">01:00</option>
+                        <option value="2">02:00</option>
+                        <option value="3">03:00</option>
+                        <option value="4">04:00</option>
+                        <option value="5">05:00</option>
+                        <option value="6">06:00</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Calculated Stick Price Preview -->
+            <div class="flex items-center justify-between px-2 text-xs">
+                <span class="text-slate-400">Расчётная стоимость 1 стика:</span>
+                <span id="settings-price-preview" class="font-bold text-emerald-400 tabular-nums">61 ₸</span>
+            </div>
+
+            <!-- Backup Section -->
+            <div class="flex flex-col gap-2.5">
+                <h2 class="text-sm font-semibold text-slate-300 px-1">Резервная копия</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="exportBackup()" class="pressable py-3 rounded-2xl bg-slate-900 border border-slate-800 text-sm font-semibold text-emerald-400 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Экспорт JSON</span>
+                    </button>
+                    <button onclick="openImportModal()" class="pressable py-3 rounded-2xl bg-slate-900 border border-slate-800 text-sm font-semibold text-sky-400 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        <span>Импорт JSON</span>
+                    </button>
+                </div>
+                <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)">
+            </div>
+
+            <!-- Reset Data Button -->
+            <button onclick="logoutAccount()" class="pressable w-full py-3 rounded-2xl bg-slate-800/90 border border-slate-700 text-sm font-semibold text-slate-200 flex items-center justify-center gap-2">
+                <span>Выйти из аккаунта</span>
+                <span id="active-user-badge" class="text-xs text-emerald-400"></span>
+            </button>
+
+            <button onclick="openResetModal()" class="pressable w-full py-3.5 rounded-2xl bg-rose-950/60 border border-rose-900/60 text-sm font-semibold text-rose-400">
+                Сбросить все данные
+            </button>
+
+            <p class="text-center text-[11px] text-slate-500">
+                Данные синхронизируются с облачным профилем пользователя.
+            </p>
+        </section>
+
+        <!-- ==================== TAB 4: ЛЕНТА И ЛИДЕРЫ ==================== -->
+        <section id="tab-feed" class="tab-pane hidden flex-col gap-4">
+            <div class="flex items-center justify-between pt-1">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-white">Лента</h1>
+                    <p class="text-xs text-slate-400 mt-0.5">Лидеры, события и сообщения с модерацией</p>
+                </div>
+                <button onclick="refreshCommunityTab()" class="pressable px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200">
+                    Обновить ↻
+                </button>
+            </div>
+
+            <!-- Leaderboard Card -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-white">Таблица лидеров</h2>
+                    <span class="text-[11px] text-amber-400 font-medium">По удержанным стикам</span>
+                </div>
+                <div id="leaderboard-list" class="flex flex-col gap-2">
+                    <div class="text-xs text-slate-500 py-2">Загрузка участников...</div>
+                </div>
+            </div>
+
+            <!-- Admin Role Management Panel (Visible only to Admin) -->
+            <div id="admin-roles-panel" class="hidden rounded-3xl bg-amber-950/25 border border-amber-500/30 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-amber-300">Управление ролями (Админ)</h2>
+                    <span class="text-[11px] text-amber-400/80">Назначение прав</span>
+                </div>
+                <div id="admin-roles-list" class="flex flex-col gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Message Composer with Basic Moderation -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-white">Написать в ленту</h2>
+                    <span class="text-[11px] text-slate-500">Антиспам и фильтр</span>
+                </div>
+                <div class="flex gap-2">
+                    <input id="feed-message-input" type="text" maxlength="160" placeholder="Короткое сообщение или настрой..." class="flex-1 rounded-2xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <button onclick="sendFeedMessage()" class="pressable px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shrink-0">
+                        Отправить
+                    </button>
+                </div>
+                <p id="moderation-hint" class="text-[11px] text-slate-500">
+                    Без ссылок, грубости и частых повторов (пауза 10 сек). Скрыть чужое или удалить своё можно прямо в ленте.
+                </p>
+            </div>
+
+            <!-- Live Feed Stream -->
+            <div class="flex flex-col gap-2.5">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-sm font-semibold text-slate-300">События и сообщения</h2>
+                    <button onclick="clearHiddenFeedAuthors()" class="text-[11px] text-slate-400 hover:text-slate-200">
+                        Сбросить скрытых (<span id="hidden-authors-count">0</span>)
+                    </button>
+                </div>
+                <div id="community-feed-list" class="flex flex-col gap-2">
+                    <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 text-center text-xs text-slate-500">
+                        Пока записей нет
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Tab Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 glass-bar border-t border-slate-800/80 pb-safe">
+        <div class="max-w-md mx-auto grid grid-cols-4 h-16">
+            <button id="nav-home" onclick="switchTab('home')" class="flex flex-col items-center justify-center gap-1 text-emerald-400 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                <span class="text-[10px] font-semibold">Главная</span>
+            </button>
+            <button id="nav-stats" onclick="switchTab('stats')" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                <span class="text-[10px] font-semibold">Статистика</span>
+            </button>
+            <button id="nav-feed" onclick="switchTab('feed')" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
+                </svg>
+                <span class="text-[10px] font-semibold">Лента</span>
+            </button>
+            <button id="nav-settings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="text-[10px] font-semibold">Настройки</span>
+            </button>
         </div>
-      `).join("");
+    </nav>
 
-      const adminPanel = document.getElementById("admin-roles-panel");
-      if (currentUser.role === "admin") {
-        adminPanel.classList.remove("hidden");
-        document.getElementById("admin-users-list").innerHTML = Object.values(users).map((u) => {
-          const isSelf = u.login === currentUser.login;
-          return `
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 text-xs">
-              <div>
-                <span class="font-semibold text-white">${u.login}</span>
-                <span class="text-slate-400 ml-1">(${u.role === "admin" ? "Админ" : "Пользователь"})</span>
-              </div>
-              ${isSelf
-                ? `<span class="text-slate-500">Вы</span>`
-                : `<button data-toggle-admin="${u.login}" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 font-semibold hover:bg-amber-500/30">
-                    ${u.role === "admin" ? "Снять админа" : "Сделать админом"}
-                  </button>`}
+    <!-- Custom Reset Confirmation Modal -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl flex flex-col gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-white">Сбросить все данные?</h3>
+                <p class="text-xs text-slate-400 mt-1">История записей, достижения и настройки будут удалены без возможности восстановления.</p>
             </div>
-          `;
-        }).join("");
-      } else {
-        adminPanel.classList.add("hidden");
-      }
-
-      const hiddenIds = loadJson(STORAGE_KEYS.HIDDEN_FEED, []);
-      const feed = loadJson(STORAGE_KEYS.FEED, []).filter((f) => !hiddenIds.includes(f.id));
-      const feedContainer = document.getElementById("feed-list");
-
-      if (!feed.length) {
-        feedContainer.innerHTML = `<div class="text-xs text-slate-500">Лента пока пуста.</div>`;
-        return;
-      }
-
-      feedContainer.innerHTML = feed.map((item) => {
-        const canDelete = currentUser.role === "admin" || item.author === currentUser.login;
-        return `
-          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <div class="flex items-center gap-1.5">
-                <span class="font-bold text-white">${escapeHtml(item.author)}</span>
-                ${item.role === "admin" ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">Админ</span>` : ""}
-                <span class="text-slate-500">· ${new Date(item.ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <button data-hide-post="${item.id}" type="button" class="text-[11px] text-slate-400 hover:text-white">Скрыть</button>
-                ${canDelete ? `<button data-delete-post="${item.id}" type="button" class="text-[11px] text-rose-400 hover:underline">Удалить</button>` : ""}
-              </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="closeResetModal()" class="pressable py-2.5 rounded-2xl bg-slate-800 text-sm font-semibold text-slate-200">Отмена</button>
+                <button onclick="confirmResetAll()" class="pressable py-2.5 rounded-2xl bg-rose-600 text-sm font-semibold text-white">Удалить</button>
             </div>
-            <div class="text-sm ${item.kind === "event" ? "text-emerald-300" : "text-slate-200"}">${escapeHtml(item.text)}</div>
-          </div>
-        `;
-      }).join("");
-    }
+        </div>
+    </div>
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    <!-- Custom Import JSON Modal -->
+    <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Импорт JSON</h3>
+                <button onclick="closeImportModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+            </div>
+            <p class="text-xs text-slate-400">Вставьте сохранённый JSON ниже или выберите файл.</p>
+            <textarea id="import-textarea" rows="5" placeholder='{"settings": {...}, "entries": [...]}' class="w-full rounded-2xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-200 font-mono focus:outline-none focus:border-sky-500"></textarea>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="document.getElementById('import-file-input').click()" class="pressable py-2.5 rounded-2xl bg-slate-800 text-sm font-semibold text-slate-200">Выбрать файл</button>
+                <button onclick="applyImportFromText()" class="pressable py-2.5 rounded-2xl bg-sky-600 text-sm font-semibold text-white">Импортировать</button>
+            </div>
+        </div>
+    </div>
 
-    function renderSettingsInputs(user) {
-      const s = user.settings || {};
-      document.getElementById("set-pack-price").value = s.packPrice ?? 1220;
-      document.getElementById("set-sticks-per-pack").value = s.sticksPerPack ?? 20;
-      document.getElementById("set-currency").value = s.currency ?? "₸";
-      document.getElementById("set-day-start").value = s.dayStartHour ?? 4;
-      document.getElementById("set-goal").value = s.goalAmount ?? 100000;
-    }
+    <script>
+        /**
+         * Storage keys & Default State
+         */
+        const STORAGE_KEY_SETTINGS = 'glo_tracker_settings_v1';
+        const STORAGE_KEY_ENTRIES = 'glo_tracker_entries_v1';
+        const STORAGE_KEY_ACHIEVEMENTS = 'glo_tracker_achievements_v1';
+        const STORAGE_KEY_SESSION = 'glo_tracker_active_user_v1';
+        const STORAGE_KEY_ROLE = 'glo_tracker_active_role_v1';
+        const DEFAULT_SETTINGS = {
+            packPrice: 1220,
+            sticksPerPack: 20,
+            goalAmount: 100000,
+            currency: '₸',
+            dayStartHour: 4
+        };
 
-    function bindEvents() {
-      document.getElementById("tab-login").addEventListener("click", () => switchAuthMode("login"));
-      document.getElementById("tab-register").addEventListener("click", () => switchAuthMode("register"));
-      document.getElementById("auth-form").addEventListener("submit", handleAuthSubmit);
+        const RANK_TIERS = [
+            { name: 'Новичок', threshold: 0 },
+            { name: 'Держу строй', threshold: 10000 },
+            { name: 'Контроль', threshold: 30000 },
+            { name: 'Кремень', threshold: 60000 },
+            { name: 'Сотка взята', threshold: 100000 }
+        ];
 
-      document.getElementById("logout-btn").addEventListener("click", () => {
-        setCurrentLogin(null);
-        showApp();
-      });
+        const ACHIEVEMENT_DEFS = [
+            { id: 'first_saved', title: 'Первый шаг', desc: '1-й удержанный стик' },
+            { id: 'saved_5', title: 'Пятёрочка', desc: '5 стиков удержано' },
+            { id: 'saved_10', title: 'Десятка', desc: '10 стиков удержано' },
+            { id: 'saved_25', title: 'Четверть сотни', desc: '25 стиков удержано' },
+            { id: 'saved_50', title: 'Полсотни', desc: '50 стиков удержано' },
+            { id: 'saved_100', title: 'Сотня стиков', desc: '100 стиков удержано' },
+            { id: 'saved_250', title: 'Двести пятьдесят', desc: '250 стиков удержано' },
+            { id: 'saved_500', title: 'Легенда воли', desc: '500 стиков удержано' },
+            { id: 'sniper_5', title: 'Снайпер', desc: '5 «Устоял» подряд' },
+            { id: 'sniper_10', title: 'Железный хват', desc: '10 «Устоял» подряд' },
+            { id: 'clean_day', title: 'День без лишних', desc: 'Сутки без нажатий «Лишняя»' },
+            { id: 'streak_3', title: '3 дня в тонусе', desc: 'Серия 3 дня без лишних' },
+            { id: 'streak_7', title: 'Железная неделя', desc: 'Серия 7 дней без лишних' },
+            { id: 'money_10k', title: 'Первая десятка', desc: 'Сэкономлено 10 000' },
+            { id: 'money_50k', title: 'Половина пути', desc: 'Сэкономлено 50 000' },
+            { id: 'forecast_100k', title: 'Темп на сотку', desc: 'Годовой прогноз ≥ 100 000' },
+            { id: 'goal_reached', title: 'Цель покорена', desc: 'Накоплена вся цель' }
+        ];
 
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-      });
+        const OPEN_NOTES = [
+            'Тяга закурить без реального повода чаще всего длится 3–5 минут — это волна внимания, а не приказ действовать.',
+            'Стики «от нечего делать» обычно связаны с микро-паузой: мозгу нужен 2-минутный сдвиг фокуса, а не сам стик.',
+            'Когда куришь 3–4 подряд, первые два уже закрыли никотиновый фон, а следующие идут по чистой инерции.',
+            'Вода, глоток кофе или пара глубоких вдохов у окна помогают переключить сценарий без потери темпа.',
+            'Даже один пропущенный лишний стик за день меняет годовой прогноз заметнее, чем кажется по одной цифре.',
+            'Привычка часто срабатывает в переходных точках: вышел из дома, сел в авто, закончил задачу.',
+            'Отложить стик на 5 минут — не значит запретить себе навсегда. Это просто проверка: правда ли сейчас нужно?'
+        ];
 
-      document.getElementById("next-tip-btn").addEventListener("click", () => {
-        tipIndex = (tipIndex + 1) % TIPS.length;
-        renderAll();
-      });
+        const SAVED_INTERACTIVE_TIPS = [
+            'Отличный ход: ты отделил желание сделать паузу от автоматического нажатия кнопки.',
+            'Ещё один стик остался в пачке — темп накопления к цели стал чуть выше.',
+            'Пауза сработала: тяга пошла на спад, а счётчик сэкономленного вырос.',
+            'Маленькая победа без лишнего шума — именно так и перестраивается привычка.'
+        ];
 
-      document.getElementById("btn-resisted").addEventListener("click", () => {
-        let unlocked = [];
-        let stickPrice = 61;
-        let cur = "₸";
-        const updated = updateCurrentUser((u) => {
-          u.entries = u.entries || [];
-          u.entries.push({ type: "resist", ts: Date.now() });
-          unlocked = syncAchievements(u);
-          stickPrice = getStickPrice(u);
-          cur = u.settings?.currency || "₸";
-        });
-        if (!updated) return;
-        const box = document.getElementById("victory-feedback");
-        const txt = document.getElementById("victory-text");
-        const extra = unlocked.length ? ` Открыто достижение: «${unlocked.map((a) => a.title).join(", ")}»!` : "";
-        txt.textContent = `Плюс ${stickPrice} ${cur} в копилку.${extra}`;
-        box.classList.remove("hidden");
-        addFeedItem(updated.login, updated.role, `удержался от стика (+${stickPrice} ${cur})`, "event");
-        renderAll();
-      });
+        let settings = { ...DEFAULT_SETTINGS };
+        let entries = []; // { id: string, type: 'saved' | 'extra', ts: number }
+        let unlockedBadges = {}; // { [id]: timestamp }
+        let activeUserLogin = '';
+        let activeUserRole = 'user'; // 'admin' | 'user'
+        let authMode = 'login';
+        let currentStatsPeriod = 'day';
+        let toastTimeout = null;
+        let currentNoteIndex = 0;
+        let currentSavedTipIndex = 0;
+        let leaderboardCache = [];
+        let feedCache = [];
+        let hiddenAuthors = [];
+        let lastMessageSentAt = 0;
+        let lastMessageNormalized = '';
 
-      document.getElementById("victory-boost-btn").addEventListener("click", () => {
-        document.getElementById("victory-feedback").classList.add("hidden");
-      });
+        const BLOCKED_WORDS = ['спам', 'казино', 'ставки', 'крипта', '18+', 'хуй', 'пизд', 'бля', 'сука', 'ебан', 'мудак', 'идиот'];
 
-      document.getElementById("btn-wasted").addEventListener("click", () => {
-        const updated = updateCurrentUser((u) => {
-          u.entries = u.entries || [];
-          u.entries.push({ type: "waste", ts: Date.now() });
-        });
-        if (!updated) return;
-        document.getElementById("victory-feedback").classList.add("hidden");
-        renderAll();
-      });
-
-      document.getElementById("btn-undo").addEventListener("click", () => {
-        updateCurrentUser((u) => {
-          if (Array.isArray(u.entries) && u.entries.length > 0) {
-            u.entries.pop();
-          }
-        });
-        renderAll();
-      });
-
-      document.querySelectorAll(".period-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activePeriod = btn.dataset.period;
-          document.querySelectorAll(".period-btn").forEach((b) => {
-            const active = b.dataset.period === activePeriod;
-            b.className = active
-              ? "period-btn py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white"
-              : "period-btn py-2 rounded-lg text-xs font-semibold text-slate-400";
-          });
-          renderAll();
-        });
-      });
-
-      document.getElementById("feed-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const user = getCurrentUser();
-        const input = document.getElementById("feed-input");
-        const err = document.getElementById("feed-error");
-        const text = (input.value || "").trim();
-
-        err.classList.add("hidden");
-        if (!user || !text) return;
-
-        if (Date.now() - lastPostAt < 3000) {
-          err.textContent = "Подождите пару секунд перед следующим сообщением.";
-          err.classList.remove("hidden");
-          return;
-        }
-
-        const lower = text.toLowerCase();
-        if (FORBIDDEN_WORDS.some((w) => lower.includes(w))) {
-          err.textContent = "Сообщение содержит запрещённые слова или ссылки.";
-          err.classList.remove("hidden");
-          return;
-        }
-
-        lastPostAt = Date.now();
-        addFeedItem(user.login, user.role, text, "message");
-        input.value = "";
-        renderAll();
-      });
-
-      document.getElementById("feed-list").addEventListener("click", (e) => {
-        const hideId = e.target.dataset.hidePost;
-        const delId = e.target.dataset.deletePost;
-        const user = getCurrentUser();
-        if (!user) return;
-
-        if (hideId) {
-          const hidden = loadJson(STORAGE_KEYS.HIDDEN_FEED, []);
-          if (!hidden.includes(hideId)) hidden.push(hideId);
-          saveJson(STORAGE_KEYS.HIDDEN_FEED, hidden);
-          renderAll();
-          return;
-        }
-
-        if (delId) {
-          const feed = loadJson(STORAGE_KEYS.FEED, []);
-          const target = feed.find((f) => f.id === delId);
-          if (target && (user.role === "admin" || target.author === user.login)) {
-            saveJson(STORAGE_KEYS.FEED, feed.filter((f) => f.id !== delId));
+        /**
+         * Initialize App
+         */
+        function init() {
+            loadData();
+            pickOpenNote();
+            populateSettingsUI();
             renderAll();
-          }
+            updateAuthUI();
+            if (activeUserLogin) {
+                refreshCommunityTab();
+            }
+            // Update live "Чисто уже" timer every second
+            setInterval(renderCleanTimer, 1000);
         }
-      });
 
-      document.getElementById("admin-users-list").addEventListener("click", (e) => {
-        const targetLogin = e.target.dataset.toggleAdmin;
-        const currentUser = getCurrentUser();
-        if (!targetLogin || !currentUser || currentUser.role !== "admin") return;
+        function setAuthMode(mode) {
+            authMode = mode;
+            const loginTab = document.getElementById('auth-tab-login');
+            const regTab = document.getElementById('auth-tab-register');
+            const titleEl = document.getElementById('auth-title');
+            const submitEl = document.getElementById('auth-submit-btn');
+            const errEl = document.getElementById('auth-error-msg');
+            if (errEl) errEl.classList.add('hidden');
 
-        const users = getUsers();
-        if (!users[targetLogin]) return;
-        users[targetLogin].role = users[targetLogin].role === "admin" ? "user" : "admin";
-        saveUsers(users);
-        renderAll();
-      });
+            if (mode === 'login') {
+                loginTab.className = 'py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition-colors';
+                regTab.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition-colors';
+                titleEl.textContent = 'Вход в профиль';
+                submitEl.textContent = 'Войти';
+            } else {
+                regTab.className = 'py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition-colors';
+                loginTab.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition-colors';
+                titleEl.textContent = 'Создать аккаунт';
+                submitEl.textContent = 'Зарегистрироваться';
+            }
+        }
 
-      document.getElementById("save-settings-btn").addEventListener("click", () => {
-        updateCurrentUser((u) => {
-          u.settings = {
-            packPrice: Math.max(1, Number(document.getElementById("set-pack-price").value) || 1220),
-            sticksPerPack: Math.max(1, Number(document.getElementById("set-sticks-per-pack").value) || 20),
-            currency: document.getElementById("set-currency").value || "₸",
-            dayStartHour: Math.min(12, Math.max(0, Number(document.getElementById("set-day-start").value) || 4)),
-            goalAmount: Math.max(100, Number(document.getElementById("set-goal").value) || 100000)
-          };
-        });
-        const msg = document.getElementById("settings-saved-msg");
-        msg.classList.remove("hidden");
-        setTimeout(() => msg.classList.add("hidden"), 2000);
-        renderAll();
-      });
+        function showAuthError(msg) {
+            const errEl = document.getElementById('auth-error-msg');
+            if (!errEl) return;
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+        }
 
-      document.getElementById("export-json-btn").addEventListener("click", () => {
-        const user = getCurrentUser();
-        if (!user) return;
-        const blob = new Blob([JSON.stringify(user, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `glo-tracker-${user.login}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
+        function updateAuthUI() {
+            const authScreen = document.getElementById('auth-screen');
+            const userBadge = document.getElementById('active-user-badge');
+            if (userBadge) {
+                userBadge.textContent = activeUserLogin ? `(${activeUserLogin})` : '';
+            }
+            if (authScreen) {
+                if (activeUserLogin) {
+                    authScreen.classList.add('hidden');
+                } else {
+                    authScreen.classList.remove('hidden');
+                }
+            }
+        }
 
-      document.getElementById("import-json-btn").addEventListener("click", () => {
-        document.getElementById("import-file-input").click();
-      });
+        window.getActiveUserRole = function() {
+            return activeUserRole;
+        };
 
-      document.getElementById("import-file-input").addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || "{}"));
-            updateCurrentUser((u) => {
-              if (parsed.settings) u.settings = { ...u.settings, ...parsed.settings };
-              if (Array.isArray(parsed.entries)) u.entries = parsed.entries;
-              if (parsed.unlockedAchievements) u.unlockedAchievements = parsed.unlockedAchievements;
+        function isCurrentUserAdmin() {
+            return activeUserRole === 'admin';
+        }
+
+        async function submitAuthForm() {
+            const loginInput = document.getElementById('auth-login-input');
+            const passInput = document.getElementById('auth-password-input');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const login = (loginInput?.value || '').trim();
+            const password = passInput?.value || '';
+
+            if (login.length < 2) {
+                showAuthError('Введите логин (минимум 2 символа)');
+                return;
+            }
+            if (password.length < 4) {
+                showAuthError('Введите пароль (минимум 4 символа)');
+                return;
+            }
+
+            if (!window.CloudAuth) {
+                showAuthError('Модуль облака не загружен');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            const errEl = document.getElementById('auth-error-msg');
+            if (errEl) errEl.classList.add('hidden');
+
+            try {
+                if (authMode === 'register') {
+                    const initialPayload = {
+                        settings: { ...DEFAULT_SETTINGS },
+                        entries: [],
+                        achievements: {}
+                    };
+                    const res = await window.CloudAuth.registerUser(login, password, initialPayload);
+                    activeUserLogin = res.login;
+                    activeUserRole = res.role || 'user';
+                    settings = { ...DEFAULT_SETTINGS };
+                    entries = [];
+                    unlockedBadges = {};
+                } else {
+                    const res = await window.CloudAuth.loginUser(login, password);
+                    activeUserLogin = res.login;
+                    activeUserRole = res.role || 'user';
+                    const d = res.data || {};
+                    settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
+                    entries = Array.isArray(d.entries) ? d.entries : [];
+                    unlockedBadges = d.achievements && typeof d.achievements === 'object' ? d.achievements : {};
+                }
+
+                saveData({
+                    savedCount: entries.filter(e => e.type === 'saved').length,
+                    savedMoney: entries.filter(e => e.type === 'saved').length * getPricePerStick(),
+                    currentStreak: calculateStreaks().currentStreak,
+                    currency: settings.currency
+                });
+                populateSettingsUI();
+                renderAll();
+                updateAuthUI();
+                if (passInput) passInput.value = '';
+                showToast(`Добро пожаловать, ${activeUserLogin}`);
+            } catch (err) {
+                showAuthError(err?.message || 'Ошибка авторизации');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        function logoutAccount() {
+            activeUserLogin = '';
+            activeUserRole = 'user';
+            try {
+                localStorage.removeItem(STORAGE_KEY_SESSION);
+                localStorage.removeItem(STORAGE_KEY_ROLE);
+            } catch (e) {}
+            updateAuthUI();
+            showToast('Вы вышли из аккаунта');
+        }
+
+        function pickOpenNote() {
+            if (OPEN_NOTES.length === 0) return;
+            currentNoteIndex = Math.floor(Math.random() * OPEN_NOTES.length);
+            renderOpenNote();
+        }
+
+        function cycleOpenNote() {
+            if (OPEN_NOTES.length === 0) return;
+            currentNoteIndex = (currentNoteIndex + 1) % OPEN_NOTES.length;
+            renderOpenNote();
+            if (navigator.vibrate) navigator.vibrate(10);
+        }
+
+        function renderOpenNote() {
+            const el = document.getElementById('open-note-text');
+            if (!el) return;
+            el.textContent = OPEN_NOTES[currentNoteIndex];
+        }
+
+        function showSavedInteractiveBanner() {
+            const banner = document.getElementById('saved-interactive-banner');
+            const msgEl = document.getElementById('saved-interactive-message');
+            const miniEl = document.getElementById('saved-streak-mini');
+            if (!banner || !msgEl || !miniEl) return;
+
+            const todayKey = getLogicalDayKey(Date.now());
+            const todaySaved = entries.filter(e => e.type === 'saved' && getLogicalDayKey(e.ts) === todayKey).length;
+            const totalSaved = entries.filter(e => e.type === 'saved').length;
+            const stickPrice = getPricePerStick();
+
+            const tip = SAVED_INTERACTIVE_TIPS[currentSavedTipIndex % SAVED_INTERACTIVE_TIPS.length];
+            msgEl.textContent = `${tip} Сейчас это +${formatStickPrice(stickPrice)} к копилке.`;
+            miniEl.textContent = `Сегодня устоял: ${todaySaved} · Всего: ${totalSaved}`;
+
+            banner.classList.remove('hidden');
+        }
+
+        function boostSavedPulse() {
+            currentSavedTipIndex = (currentSavedTipIndex + 1) % SAVED_INTERACTIVE_TIPS.length;
+            showSavedInteractiveBanner();
+            if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
+            showToast('Победа закреплена ✨');
+        }
+
+        function dismissSavedBanner() {
+            const banner = document.getElementById('saved-interactive-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function loadData() {
+            try {
+                const savedSession = localStorage.getItem(STORAGE_KEY_SESSION);
+                if (savedSession) {
+                    activeUserLogin = savedSession;
+                }
+                const savedRole = localStorage.getItem(STORAGE_KEY_ROLE);
+                if (savedRole === 'admin' || savedRole === 'user') {
+                    activeUserRole = savedRole;
+                }
+                const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (rawSettings) {
+                    settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
+                }
+                const rawEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+                if (rawEntries) {
+                    entries = JSON.parse(rawEntries);
+                    if (!Array.isArray(entries)) entries = [];
+                }
+                const rawBadges = localStorage.getItem(STORAGE_KEY_ACHIEVEMENTS);
+                if (rawBadges) {
+                    unlockedBadges = JSON.parse(rawBadges) || {};
+                }
+                const rawHidden = localStorage.getItem('glo_tracker_hidden_authors_v1');
+                if (rawHidden) {
+                    const parsedHidden = JSON.parse(rawHidden);
+                    if (Array.isArray(parsedHidden)) hiddenAuthors = parsedHidden;
+                }
+            } catch (err) {
+                console.error('Ошибка загрузки данных:', err);
+                entries = [];
+                unlockedBadges = {};
+            }
+        }
+
+        function saveData(summary = null) {
+            try {
+                if (activeUserLogin) {
+                    localStorage.setItem(STORAGE_KEY_SESSION, activeUserLogin);
+                    localStorage.setItem(STORAGE_KEY_ROLE, activeUserRole);
+                }
+                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+                localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
+                localStorage.setItem(STORAGE_KEY_ACHIEVEMENTS, JSON.stringify(unlockedBadges));
+                localStorage.setItem('glo_tracker_hidden_authors_v1', JSON.stringify(hiddenAuthors));
+                if (activeUserLogin && window.CloudAuth) {
+                    window.CloudAuth.syncUserData(activeUserLogin, {
+                        settings,
+                        entries,
+                        achievements: unlockedBadges
+                    }, summary);
+                }
+            } catch (err) {
+                console.error('Ошибка сохранения данных:', err);
+                showToast('Ошибка сохранения в памяти');
+            }
+        }
+
+        /**
+         * Helpers: Pricing & Formatting
+         */
+        function getPricePerStick() {
+            const price = parseFloat(settings.packPrice) || 0;
+            const count = Math.max(1, parseInt(settings.sticksPerPack, 10) || 20);
+            return price / count;
+        }
+
+        function formatMoney(amount) {
+            const rounded = Math.round(amount);
+            const sign = rounded < 0 ? '−' : '';
+            const formatted = Math.abs(rounded).toLocaleString('ru-RU');
+            return `${sign}${formatted} ${settings.currency}`;
+        }
+
+        function formatStickPrice(amount) {
+            const isInt = Math.abs(amount - Math.round(amount)) < 0.01;
+            const numStr = isInt ? Math.round(amount).toString() : amount.toFixed(1);
+            return `${numStr} ${settings.currency}`;
+        }
+
+        function formatElapsedDuration(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const minutes = Math.floor((totalSec % 3600) / 60);
+
+            if (days > 0) {
+                return `${days} д ${hours} ч ${minutes} мин`;
+            }
+            if (hours > 0) {
+                return `${hours} ч ${minutes} мин`;
+            }
+            return `${minutes} мин`;
+        }
+
+        function renderCleanTimer() {
+            const el = document.getElementById('clean-timer-value');
+            if (!el) return;
+
+            const extraEntries = entries.filter(e => e.type === 'extra');
+            let baseTs = 0;
+
+            if (extraEntries.length > 0) {
+                baseTs = Math.max(...extraEntries.map(e => e.ts));
+            } else if (entries.length > 0) {
+                baseTs = Math.min(...entries.map(e => e.ts));
+            } else {
+                el.textContent = '0 мин';
+                return;
+            }
+
+            el.textContent = formatElapsedDuration(Date.now() - baseTs);
+        }
+
+        /**
+         * Returns the "logical" date string YYYY-MM-DD shifted by dayStartHour
+         */
+        function getLogicalDayKey(timestamp) {
+            const shiftMs = (parseInt(settings.dayStartHour, 10) || 0) * 3600 * 1000;
+            const shifted = new Date(timestamp - shiftMs);
+            const y = shifted.getFullYear();
+            const m = String(shifted.getMonth() + 1).padStart(2, '0');
+            const d = String(shifted.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseLogicalDayKey(key) {
+            const [y, m, d] = key.split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
+
+        function getTodayStartTimestamp() {
+            const now = Date.now();
+            const shiftHours = parseInt(settings.dayStartHour, 10) || 0;
+            const d = new Date(now - shiftHours * 3600 * 1000);
+            d.setHours(shiftHours, 0, 0, 0);
+            return d.getTime();
+        }
+
+        /**
+         * Streak & Gamification Calculations
+         */
+        function calculateStreaks() {
+            if (entries.length === 0) {
+                return { currentStreak: 0, bestStreak: 0, hasCleanDay: false };
+            }
+
+            const sorted = [...entries].sort((a, b) => a.ts - b.ts);
+            const extraDaySet = new Set();
+            const allDaySet = new Set();
+
+            sorted.forEach(e => {
+                const key = getLogicalDayKey(e.ts);
+                allDaySet.add(key);
+                if (e.type === 'extra') {
+                    extraDaySet.add(key);
+                }
+            });
+
+            const firstDate = parseLogicalDayKey(getLogicalDayKey(sorted[0].ts));
+            const todayKey = getLogicalDayKey(Date.now());
+            const todayDate = parseLogicalDayKey(todayKey);
+
+            let currentStreak = 0;
+            let bestStreak = 0;
+            let runningStreak = 0;
+            let hasCleanDay = false;
+
+            const cursor = new Date(firstDate.getTime());
+            while (cursor <= todayDate) {
+                const y = cursor.getFullYear();
+                const m = String(cursor.getMonth() + 1).padStart(2, '0');
+                const d = String(cursor.getDate()).padStart(2, '0');
+                const key = `${y}-${m}-${d}`;
+
+                const isExtraDay = extraDaySet.has(key);
+                if (!isExtraDay) {
+                    runningStreak++;
+                    if (runningStreak > bestStreak) {
+                        bestStreak = runningStreak;
+                    }
+                    if (key !== todayKey || allDaySet.size > 0) {
+                        hasCleanDay = true;
+                    }
+                } else {
+                    runningStreak = 0;
+                }
+
+                cursor.setDate(cursor.getDate() + 1);
+            }
+
+            currentStreak = runningStreak;
+            return { currentStreak, bestStreak, hasCleanDay };
+        }
+
+        function calculateAnnualForecast(totalSavedMoney) {
+            if (entries.length === 0 || totalSavedMoney <= 0) {
+                return { money: 0, packs: 0 };
+            }
+
+            const sorted = [...entries].sort((a, b) => a.ts - b.ts);
+            const firstTs = sorted[0].ts;
+            const elapsedDays = Math.max(1, (Date.now() - firstTs) / (24 * 3600 * 1000));
+            const dailyPaceMoney = totalSavedMoney / elapsedDays;
+            const yearlyMoney = Math.round(dailyPaceMoney * 365);
+            const packPrice = Math.max(1, parseFloat(settings.packPrice) || 1220);
+            const yearlyPacks = Math.round(yearlyMoney / packPrice);
+
+            return { money: yearlyMoney, packs: yearlyPacks };
+        }
+
+        function getMaxSavedInARow() {
+            const sorted = [...entries].sort((a, b) => a.ts - b.ts);
+            let maxRun = 0;
+            let currentRun = 0;
+            sorted.forEach(e => {
+                if (e.type === 'saved') {
+                    currentRun++;
+                    if (currentRun > maxRun) maxRun = currentRun;
+                } else {
+                    currentRun = 0;
+                }
+            });
+            return maxRun;
+        }
+
+        function evaluateAchievements(statsSummary) {
+            let newlyUnlocked = false;
+            const now = Date.now();
+            const maxInARow = getMaxSavedInARow();
+
+            const checks = {
+                first_saved: statsSummary.totalSavedCount >= 1,
+                saved_5: statsSummary.totalSavedCount >= 5,
+                saved_10: statsSummary.totalSavedCount >= 10,
+                saved_25: statsSummary.totalSavedCount >= 25,
+                saved_50: statsSummary.totalSavedCount >= 50,
+                saved_100: statsSummary.totalSavedCount >= 100,
+                saved_250: statsSummary.totalSavedCount >= 250,
+                saved_500: statsSummary.totalSavedCount >= 500,
+                sniper_5: maxInARow >= 5,
+                sniper_10: maxInARow >= 10,
+                clean_day: statsSummary.hasCleanDay,
+                streak_3: statsSummary.bestStreak >= 3,
+                streak_7: statsSummary.bestStreak >= 7,
+                money_10k: statsSummary.totalSavedMoney >= 10000,
+                money_50k: statsSummary.totalSavedMoney >= 50000,
+                forecast_100k: statsSummary.forecastMoney >= 100000,
+                goal_reached: statsSummary.totalSavedMoney >= (parseFloat(settings.goalAmount) || 100000)
+            };
+
+            ACHIEVEMENT_DEFS.forEach(def => {
+                if (checks[def.id] && !unlockedBadges[def.id]) {
+                    unlockedBadges[def.id] = now;
+                    newlyUnlocked = true;
+                }
+            });
+
+            if (newlyUnlocked) {
+                saveData();
+            }
+        }
+
+        /**
+         * Core Actions
+         */
+        function logEvent(type) {
+            const entry = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                type: type,
+                ts: Date.now()
+            };
+            entries.push(entry);
+            const stickPrice = getPricePerStick();
+            const totalSavedCount = entries.filter(e => e.type === 'saved').length;
+            const streaks = calculateStreaks();
+            saveData({
+                savedCount: totalSavedCount,
+                savedMoney: totalSavedCount * stickPrice,
+                currentStreak: streaks.currentStreak,
+                currency: settings.currency
             });
             renderAll();
-          } catch (_) {}
-        };
-        reader.readAsText(file);
-      });
 
-      document.getElementById("reset-data-btn").addEventListener("click", () => {
-        updateCurrentUser((u) => {
-          u.entries = [];
-          u.unlockedAchievements = {};
-        });
-        document.getElementById("victory-feedback").classList.add("hidden");
-        renderAll();
-      });
+            if (navigator.vibrate) {
+                navigator.vibrate(type === 'saved' ? 20 : [15, 30, 15]);
+            }
 
-      setInterval(renderCleanTimer, 30000);
-    }
+            const p = formatStickPrice(stickPrice);
+            if (type === 'saved') {
+                currentSavedTipIndex = Math.floor(Math.random() * SAVED_INTERACTIVE_TIPS.length);
+                showSavedInteractiveBanner();
+                showToast(`Устоял! +${p} в экономию`);
+                publishCommunityEvent(`удержал стик (+${p})`);
+            } else {
+                dismissSavedBanner();
+                showToast(`Лишняя: −${p}`);
+                publishCommunityEvent(`отметил лишний стик (−${p})`);
+            }
+        }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      bindEvents();
-      showApp();
-    });
-  </script>
+        async function publishCommunityEvent(actionText) {
+            if (!activeUserLogin || !window.CloudAuth) return;
+            try {
+                const item = await window.CloudAuth.postFeedItem({
+                    author: activeUserLogin,
+                    kind: 'event',
+                    text: actionText,
+                    ts: Date.now()
+                });
+                if (item) {
+                    feedCache = [item, ...feedCache.filter(x => x.id !== item.id)].slice(0, 40);
+                    renderCommunityFeed();
+                }
+            } catch (err) {
+                console.error('Feed event publish failed:', err);
+            }
+        }
+
+        function moderateMessageText(rawText) {
+            const cleaned = rawText.replace(/\s+/g, ' ').trim();
+            if (cleaned.length < 2) {
+                return { ok: false, reason: 'Сообщение слишком короткое' };
+            }
+            if (cleaned.length > 160) {
+                return { ok: false, reason: 'Максимум 160 символов' };
+            }
+            if (/https?:\/\/|www\.|\.(ru|kz|com|org|net|gg|me)\b/i.test(cleaned)) {
+                return { ok: false, reason: 'Ссылки в ленте запрещены' };
+            }
+            const lower = cleaned.toLowerCase();
+            if (BLOCKED_WORDS.some(word => lower.includes(word))) {
+                return { ok: false, reason: 'Сообщение не прошло базовую модерацию' };
+            }
+            const now = Date.now();
+            if (now - lastMessageSentAt < 10000) {
+                return { ok: false, reason: 'Подождите пару секунд перед следующим сообщением' };
+            }
+            if (lastMessageNormalized && lastMessageNormalized === lower) {
+                return { ok: false, reason: 'Не отправляйте одинаковые сообщения подряд' };
+            }
+            return { ok: true, text: cleaned, normalized: lower };
+        }
+
+        async function sendFeedMessage() {
+            const input = document.getElementById('feed-message-input');
+            if (!input) return;
+            if (!activeUserLogin) {
+                showToast('Войдите в аккаунт для отправки');
+                return;
+            }
+            const check = moderateMessageText(input.value);
+            if (!check.ok) {
+                showToast(check.reason);
+                return;
+            }
+
+            lastMessageSentAt = Date.now();
+            lastMessageNormalized = check.normalized;
+            input.value = '';
+
+            if (window.CloudAuth) {
+                const item = await window.CloudAuth.postFeedItem({
+                    author: activeUserLogin,
+                    kind: 'message',
+                    text: check.text,
+                    ts: Date.now()
+                });
+                if (item) {
+                    feedCache = [item, ...feedCache.filter(x => x.id !== item.id)].slice(0, 40);
+                    renderCommunityFeed();
+                }
+            }
+            showToast('Сообщение отправлено');
+        }
+
+        function hideFeedAuthor(authorLogin) {
+            if (!authorLogin || authorLogin === activeUserLogin) return;
+            if (!hiddenAuthors.includes(authorLogin)) {
+                hiddenAuthors.push(authorLogin);
+                saveData();
+                renderCommunityFeed();
+                showToast(`Скрыты записи от ${authorLogin}`);
+            }
+        }
+
+        function clearHiddenFeedAuthors() {
+            hiddenAuthors = [];
+            saveData();
+            renderCommunityFeed();
+            showToast('Список скрытых очищен');
+        }
+
+        async function deleteFeedEntry(id) {
+            if (!id) return;
+            const target = feedCache.find(x => x.id === id);
+            const isOwn = target && activeUserLogin && target.author && target.author.toLowerCase() === activeUserLogin.toLowerCase();
+            if (!isOwn && !isCurrentUserAdmin()) {
+                showToast('Удалять чужие записи может только администратор');
+                return;
+            }
+            feedCache = feedCache.filter(x => x.id !== id);
+            renderCommunityFeed();
+            if (window.CloudAuth) {
+                await window.CloudAuth.deleteFeedItem(id);
+            }
+            showToast('Запись удалена');
+        }
+
+        async function refreshCommunityTab() {
+            if (!window.CloudAuth) return;
+            try {
+                const [lb, feed] = await Promise.all([
+                    window.CloudAuth.fetchLeaderboard(),
+                    window.CloudAuth.fetchFeedItems()
+                ]);
+                leaderboardCache = Array.isArray(lb) ? lb : [];
+                feedCache = Array.isArray(feed) ? feed : [];
+                renderLeaderboard();
+                renderCommunityFeed();
+            } catch (err) {
+                console.error('Community refresh error:', err);
+            }
+        }
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            if (!listEl) return;
+
+            if (!leaderboardCache.length) {
+                listEl.innerHTML = `<div class="text-xs text-slate-500 py-2">Участников пока нет</div>`;
+                return;
+            }
+
+            listEl.innerHTML = leaderboardCache.slice(0, 10).map((row, idx) => {
+                const isMe = activeUserLogin && row.login && row.login.toLowerCase() === activeUserLogin.toLowerCase();
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                return `
+                    <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between border ${isMe ? 'bg-emerald-950/35 border-emerald-500/35' : 'bg-slate-950/60 border-slate-800/80'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-xs font-bold text-slate-300 w-6 text-center shrink-0">${medal}</span>
+                            <span class="text-xs font-bold text-white truncate">${escapeHtml(row.login || 'Участник')}</span>
+                            ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-semibold">Вы</span>' : ''}
+                        </div>
+                        <div class="text-right tabular-nums shrink-0">
+                            <div class="text-xs font-bold text-emerald-400">${row.savedCount || 0} стиков</div>
+                            <div class="text-[10px] text-slate-400">серия ${row.currentStreak || 0} дн.</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderAdminRolesPanel();
+        }
+
+        function renderAdminRolesPanel() {
+            const panel = document.getElementById('admin-roles-panel');
+            const listEl = document.getElementById('admin-roles-list');
+            if (!panel || !listEl) return;
+
+            if (!isCurrentUserAdmin()) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            panel.classList.remove('hidden');
+
+            if (!leaderboardCache.length) {
+                listEl.innerHTML = `<div class="text-xs text-slate-400">Список участников пуст</div>`;
+                return;
+            }
+
+            listEl.innerHTML = leaderboardCache.map(row => {
+                const login = row.login || 'Участник';
+                const isTargetAdmin = row.role === 'admin';
+                const isSelf = activeUserLogin && login.toLowerCase() === activeUserLogin.toLowerCase();
+                const nextRole = isTargetAdmin ? 'user' : 'admin';
+                const btnLabel = isTargetAdmin ? 'Снять права' : 'Выдать права';
+
+                return `
+                    <div class="rounded-2xl bg-slate-950/75 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-white truncate">${escapeHtml(login)}</div>
+                            <div class="text-[10px] text-slate-400">
+                                Участник${isSelf ? ' (вы)' : ''}
+                            </div>
+                        </div>
+                        <button onclick="assignMemberRole('${escapeAttr(login)}', '${nextRole}')" class="pressable px-3 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 ${isTargetAdmin ? 'bg-slate-800 text-slate-200 border border-slate-700' : 'bg-amber-500/20 text-amber-300 border border-amber-400/35'}">
+                            ${btnLabel}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function assignMemberRole(targetLogin, newRole) {
+            if (!isCurrentUserAdmin()) {
+                showToast('Недостаточно прав');
+                return;
+            }
+            if (!targetLogin) return;
+
+            const safeRole = newRole === 'admin' ? 'admin' : 'user';
+            if (window.CloudAuth && window.CloudAuth.setMemberRole) {
+                await window.CloudAuth.setMemberRole(targetLogin, safeRole);
+            }
+
+            leaderboardCache = leaderboardCache.map(item =>
+                item.login && item.login.toLowerCase() === targetLogin.toLowerCase()
+                    ? { ...item, role: safeRole }
+                    : item
+            );
+
+            if (activeUserLogin && targetLogin.toLowerCase() === activeUserLogin.toLowerCase()) {
+                activeUserRole = safeRole;
+                updateAuthUI();
+                saveData();
+            }
+
+            renderLeaderboard();
+            renderCommunityFeed();
+            showToast(`Права для ${targetLogin} обновлены`);
+        }
+
+        function renderCommunityFeed() {
+            const listEl = document.getElementById('community-feed-list');
+            const hiddenCountEl = document.getElementById('hidden-authors-count');
+            if (!listEl) return;
+
+            if (hiddenCountEl) {
+                hiddenCountEl.textContent = String(hiddenAuthors.length);
+            }
+
+            const visibleItems = feedCache.filter(item => !hiddenAuthors.includes(item.author)).slice(0, 25);
+            if (!visibleItems.length) {
+                listEl.innerHTML = `<div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 text-center text-xs text-slate-500">Пока записей нет</div>`;
+                return;
+            }
+
+            listEl.innerHTML = visibleItems.map(item => {
+                const d = new Date(item.ts || Date.now());
+                const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                const isOwn = activeUserLogin && item.author && item.author.toLowerCase() === activeUserLogin.toLowerCase();
+                const canDelete = isOwn || isCurrentUserAdmin();
+                const isMessage = item.kind === 'message';
+
+                return `
+                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-xs font-bold text-slate-200 truncate">${escapeHtml(item.author || 'Гость')}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-lg font-semibold ${isMessage ? 'bg-sky-500/15 text-sky-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                                    ${isMessage ? 'Сообщение' : 'Событие'}
+                                </span>
+                                <span class="text-[10px] text-slate-500">${timeStr}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${!isOwn && item.author ? `<button onclick="hideFeedAuthor('${escapeAttr(item.author)}')" class="text-[10px] text-slate-500 hover:text-amber-300">Скрыть</button>` : ''}
+                                ${canDelete ? `<button onclick="deleteFeedEntry('${escapeAttr(item.id)}')" class="text-[10px] text-slate-500 hover:text-rose-400">Удалить</button>` : ''}
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-snug break-words">${escapeHtml(item.text || '')}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        }
+
+            const p = formatStickPrice(getPricePerStick());
+            if (type === 'saved') {
+                currentSavedTipIndex = Math.floor(Math.random() * SAVED_INTERACTIVE_TIPS.length);
+                showSavedInteractiveBanner();
+                showToast(`Устоял! +${p} в экономию`);
+            } else {
+                dismissSavedBanner();
+                showToast(`Лишняя: −${p}`);
+            }
+        }
+
+        function undoLastEvent() {
+            if (entries.length === 0) return;
+            const removed = entries.pop();
+            saveData();
+            renderAll();
+            showToast(removed.type === 'saved' ? 'Отменено: Устоял' : 'Отменено: Лишняя');
+        }
+
+        function deleteEntryById(id) {
+            entries = entries.filter(e => e.id !== id);
+            saveData();
+            renderAll();
+            showToast('Запись удалена');
+        }
+
+        /**
+         * Navigation
+         */
+        function switchTab(tabName) {
+            const tabs = ['home', 'stats', 'feed', 'settings'];
+            tabs.forEach(t => {
+                const section = document.getElementById(`tab-${t}`);
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (!section || !navBtn) return;
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    section.classList.add('flex');
+                    navBtn.classList.add('text-emerald-400');
+                    navBtn.classList.remove('text-slate-500');
+                } else {
+                    section.classList.add('hidden');
+                    section.classList.remove('flex');
+                    navBtn.classList.remove('text-emerald-400');
+                    navBtn.classList.add('text-slate-500');
+                }
+            });
+            renderAll();
+            if (tabName === 'feed') {
+                refreshCommunityTab();
+            }
+        }
+
+        function renderHome(totalSavedMoney, forecast, stickPrice) {
+            const todayKey = getLogicalDayKey(Date.now());
+
+            const nowDate = new Date();
+            const dateStr = nowDate.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+            document.getElementById('today-date-label').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+            document.getElementById('price-per-stick-pill').textContent = formatStickPrice(stickPrice);
+
+            let savedCount = 0;
+            let extraCount = 0;
+            entries.forEach(e => {
+                if (getLogicalDayKey(e.ts) === todayKey) {
+                    if (e.type === 'saved') savedCount++;
+                    if (e.type === 'extra') extraCount++;
+                }
+            });
+
+            const savedMoney = savedCount * stickPrice;
+            const extraMoney = extraCount * stickPrice;
+            const netMoney = savedMoney - extraMoney;
+
+            document.getElementById('btn-saved-count').textContent = savedCount;
+            document.getElementById('btn-extra-count').textContent = extraCount;
+            document.getElementById('today-saved-count-sub').textContent = `${savedCount} шт`;
+            document.getElementById('today-extra-count-sub').textContent = `${extraCount} шт`;
+            document.getElementById('today-saved-money').textContent = formatMoney(savedMoney);
+            document.getElementById('today-extra-money').textContent = formatMoney(extraMoney);
+
+            const netEl = document.getElementById('today-net-balance');
+            netEl.textContent = (netMoney > 0 ? '+' : '') + formatMoney(netMoney);
+            netEl.className = 'text-lg font-bold tabular-nums ' + (netMoney > 0 ? 'text-emerald-400' : netMoney < 0 ? 'text-rose-400' : 'text-slate-200');
+
+            // Goal & Rank card
+            const goalAmount = Math.max(1, parseFloat(settings.goalAmount) || 100000);
+            const pct = Math.min(100, Math.round((totalSavedMoney / goalAmount) * 100));
+
+            let currentRank = RANK_TIERS[0];
+            let nextRank = null;
+            for (let i = 0; i < RANK_TIERS.length; i++) {
+                if (totalSavedMoney >= RANK_TIERS[i].threshold) {
+                    currentRank = RANK_TIERS[i];
+                    nextRank = RANK_TIERS[i + 1] || null;
+                }
+            }
+
+            document.getElementById('home-rank-title').textContent = currentRank.name;
+            document.getElementById('home-goal-target').textContent = formatMoney(goalAmount);
+            document.getElementById('home-goal-current').textContent = `Накоплено: ${formatMoney(totalSavedMoney)}`;
+            document.getElementById('home-goal-pct').textContent = `${pct}%`;
+            document.getElementById('home-goal-bar').style.width = `${pct}%`;
+
+            const stepHintEl = document.getElementById('home-next-step-hint');
+            if (totalSavedMoney >= goalAmount) {
+                stepHintEl.textContent = 'Цель достигнута! Можно поднять планку в настройках.';
+            } else if (nextRank) {
+                const diff = Math.max(0, nextRank.threshold - totalSavedMoney);
+                stepHintEl.textContent = `До уровня «${nextRank.name}»: ${formatMoney(diff)}`;
+            } else {
+                const diff = Math.max(0, goalAmount - totalSavedMoney);
+                stepHintEl.textContent = `До цели осталось: ${formatMoney(diff)}`;
+            }
+
+            document.getElementById('home-yearly-forecast').textContent =
+                `${formatMoney(forecast.money)} (${forecast.packs.toLocaleString('ru-RU')} пачек)`;
+
+            renderHomeAchievements();
+
+            const undoBtn = document.getElementById('btn-undo');
+            undoBtn.disabled = entries.length === 0;
+        }
+
+        function renderHomeAchievements() {
+            const listEl = document.getElementById('home-achievements-list');
+            const counterEl = document.getElementById('home-achievements-counter');
+            if (!listEl || !counterEl) return;
+
+            const unlocked = ACHIEVEMENT_DEFS.filter(def => Boolean(unlockedBadges[def.id]));
+            counterEl.textContent = `${unlocked.length} / ${ACHIEVEMENT_DEFS.length}`;
+
+            if (unlocked.length === 0) {
+                listEl.innerHTML = `<span class="text-xs text-slate-500">Пока нет — нажми «Устоял», чтобы открыть первую награду.</span>`;
+                return;
+            }
+
+            listEl.innerHTML = unlocked.map(def => `
+                <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                    ${def.title}
+                </span>
+            `).join('');
+        }
+
+        function setStatsPeriod(period) {
+            currentStatsPeriod = period;
+            renderStats(getPricePerStick(), calculateStreaks(), calculateAnnualForecast(
+                entries.filter(e => e.type === 'saved').length * getPricePerStick()
+            ));
+        }
+
+        function renderStats(stickPrice, streaks, forecast) {
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                if (btn.dataset.period === currentStatsPeriod) {
+                    btn.className = 'period-btn py-2 rounded-xl text-xs font-semibold transition-colors bg-slate-700 text-white shadow-sm';
+                } else {
+                    btn.className = 'period-btn py-2 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200';
+                }
+            });
+
+            document.getElementById('stat-current-streak').textContent = `${streaks.currentStreak} дн.`;
+            document.getElementById('stat-best-streak').textContent = `${streaks.bestStreak} дн.`;
+
+            const now = Date.now();
+            const todayKey = getLogicalDayKey(now);
+            let cutoff = 0;
+            let periodLabel = 'За сегодня';
+
+            if (currentStatsPeriod === 'day') {
+                cutoff = getTodayStartTimestamp();
+                periodLabel = 'За сегодня';
+            } else if (currentStatsPeriod === 'week') {
+                cutoff = now - 7 * 24 * 3600 * 1000;
+                periodLabel = 'За последние 7 дней';
+            } else if (currentStatsPeriod === 'month') {
+                cutoff = now - 30 * 24 * 3600 * 1000;
+                periodLabel = 'За последние 30 дней';
+            } else if (currentStatsPeriod === 'year') {
+                cutoff = now - 365 * 24 * 3600 * 1000;
+                periodLabel = 'За последние 365 дней';
+            }
+
+            const filtered = entries.filter(e => {
+                if (currentStatsPeriod === 'day') {
+                    return getLogicalDayKey(e.ts) === todayKey;
+                }
+                return e.ts >= cutoff;
+            });
+
+            let savedCount = 0;
+            let extraCount = 0;
+            filtered.forEach(e => {
+                if (e.type === 'saved') savedCount++;
+                else if (e.type === 'extra') extraCount++;
+            });
+
+            const savedMoney = savedCount * stickPrice;
+            const extraMoney = extraCount * stickPrice;
+            const netMoney = savedMoney - extraMoney;
+
+            document.getElementById('stat-period-label').textContent = periodLabel;
+            document.getElementById('stat-saved-money').textContent = formatMoney(savedMoney);
+            document.getElementById('stat-saved-count').textContent = `${savedCount} шт`;
+            document.getElementById('stat-extra-money').textContent = formatMoney(extraMoney);
+            document.getElementById('stat-extra-count').textContent = `${extraCount} шт`;
+
+            document.getElementById('stat-yearly-forecast').textContent =
+                `${formatMoney(forecast.money)} (${forecast.packs.toLocaleString('ru-RU')} пачек)`;
+
+            const netEl = document.getElementById('stat-net-money');
+            netEl.textContent = (netMoney > 0 ? '+' : '') + formatMoney(netMoney);
+            netEl.className = 'text-2xl font-extrabold tabular-nums ' + (netMoney > 0 ? 'text-emerald-400' : netMoney < 0 ? 'text-rose-400' : 'text-slate-200');
+
+            const total = savedCount + extraCount;
+            const emptyHint = document.getElementById('bar-empty-hint');
+            if (total === 0) {
+                document.getElementById('bar-saved-pct').textContent = '0%';
+                document.getElementById('bar-extra-pct').textContent = '0%';
+                document.getElementById('bar-saved-fill').style.width = '0%';
+                document.getElementById('bar-extra-fill').style.width = '0%';
+                emptyHint.classList.remove('hidden');
+            } else {
+                const savedPct = Math.round((savedCount / total) * 100);
+                const extraPct = 100 - savedPct;
+                document.getElementById('bar-saved-pct').textContent = `${savedPct}%`;
+                document.getElementById('bar-extra-pct').textContent = `${extraPct}%`;
+                document.getElementById('bar-saved-fill').style.width = `${savedPct}%`;
+                document.getElementById('bar-extra-fill').style.width = `${extraPct}%`;
+                emptyHint.classList.add('hidden');
+            }
+
+            renderTimeOfDayBreakdown(filtered);
+            renderAchievementsGrid();
+
+            const recentList = document.getElementById('recent-logs-list');
+            const recent = [...entries].sort((a, b) => b.ts - a.ts).slice(0, 10);
+
+            if (recent.length === 0) {
+                recentList.innerHTML = `<div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 text-center text-xs text-slate-500">История пуста</div>`;
+                return;
+            }
+
+            recentList.innerHTML = recent.map(item => {
+                const d = new Date(item.ts);
+                const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                const dayStr = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+                const isSaved = item.type === 'saved';
+                const badgeClass = isSaved
+                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20'
+                    : 'bg-rose-500/15 text-rose-400 border-rose-500/20';
+                const label = isSaved ? 'Устоял' : 'Лишняя';
+
+                return `
+                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border ${badgeClass}">${label}</span>
+                            <div class="text-xs text-slate-400">${dayStr}, ${timeStr}</div>
+                        </div>
+                        <button onclick="deleteEntryById('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 transition-colors" title="Удалить">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTimeOfDayBreakdown(periodEntries) {
+            const container = document.getElementById('time-of-day-breakdown');
+            if (!container) return;
+
+            const buckets = [
+                { key: 'morning', label: 'Утро', range: '06–11', extra: 0, saved: 0 },
+                { key: 'day', label: 'День', range: '12–17', extra: 0, saved: 0 },
+                { key: 'evening', label: 'Вечер', range: '18–23', extra: 0, saved: 0 },
+                { key: 'night', label: 'Ночь', range: '00–05', extra: 0, saved: 0 }
+            ];
+
+            periodEntries.forEach(item => {
+                const hour = new Date(item.ts).getHours();
+                let bucket;
+                if (hour >= 6 && hour <= 11) bucket = buckets[0];
+                else if (hour >= 12 && hour <= 17) bucket = buckets[1];
+                else if (hour >= 18 && hour <= 23) bucket = buckets[2];
+                else bucket = buckets[3];
+
+                if (item.type === 'extra') bucket.extra++;
+                else if (item.type === 'saved') bucket.saved++;
+            });
+
+            const maxExtra = Math.max(1, ...buckets.map(b => b.extra));
+
+            container.innerHTML = buckets.map(b => {
+                const widthPct = b.extra > 0 ? Math.max(8, Math.round((b.extra / maxExtra) * 100)) : 0;
+                return `
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-medium text-slate-200">${b.label}</span>
+                                <span class="text-[11px] text-slate-500">${b.range}</span>
+                            </div>
+                            <div class="tabular-nums text-[11px]">
+                                <span class="text-rose-400 font-semibold">${b.extra} лишн.</span>
+                                <span class="text-slate-600 mx-1">/</span>
+                                <span class="text-emerald-400 font-medium">${b.saved} уст.</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                            <div class="h-full bg-rose-500/85 rounded-full transition-all duration-300" style="width: ${widthPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAchievementsGrid() {
+            const grid = document.getElementById('achievements-grid');
+            const counter = document.getElementById('achievements-counter');
+            if (!grid || !counter) return;
+
+            const unlockedCount = ACHIEVEMENT_DEFS.filter(d => Boolean(unlockedBadges[d.id])).length;
+            counter.textContent = `${unlockedCount} / ${ACHIEVEMENT_DEFS.length}`;
+
+            grid.innerHTML = ACHIEVEMENT_DEFS.map(def => {
+                const unlockedTs = unlockedBadges[def.id];
+                const isUnlocked = Boolean(unlockedTs);
+                const dateLabel = isUnlocked
+                    ? new Date(unlockedTs).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+                    : 'Закрыто';
+
+                const cardClass = isUnlocked
+                    ? 'bg-slate-800/90 border-amber-500/35 text-white'
+                    : 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-75';
+
+                const badgePill = isUnlocked
+                    ? `<span class="text-[10px] font-semibold text-amber-400">${dateLabel}</span>`
+                    : `<span class="text-[10px] font-medium text-slate-600">${dateLabel}</span>`;
+
+                return `
+                    <div class="rounded-2xl border p-3 flex flex-col justify-between gap-1.5 ${cardClass}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold leading-snug ${isUnlocked ? 'text-white' : 'text-slate-400'}">${def.title}</span>
+                            ${isUnlocked ? '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>' : '<span class="w-2 h-2 rounded-full bg-slate-700 shrink-0"></span>'}
+                        </div>
+                        <div class="text-[11px] leading-tight ${isUnlocked ? 'text-slate-300' : 'text-slate-500'}">${def.desc}</div>
+                        <div class="pt-0.5">${badgePill}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Settings Handlers
+         */
+        function populateSettingsUI() {
+            document.getElementById('input-pack-price').value = settings.packPrice;
+            document.getElementById('input-sticks-per-pack').value = settings.sticksPerPack;
+            document.getElementById('input-goal-amount').value = settings.goalAmount;
+            document.getElementById('input-currency').value = settings.currency;
+            document.getElementById('input-day-start').value = settings.dayStartHour;
+        }
+
+        function saveSettingsFromUI() {
+            const price = parseFloat(document.getElementById('input-pack-price').value);
+            const sticks = parseInt(document.getElementById('input-sticks-per-pack').value, 10);
+            const goal = parseFloat(document.getElementById('input-goal-amount').value);
+            const currency = document.getElementById('input-currency').value;
+            const dayStart = parseInt(document.getElementById('input-day-start').value, 10);
+
+            settings.packPrice = !isNaN(price) && price > 0 ? price : DEFAULT_SETTINGS.packPrice;
+            settings.sticksPerPack = !isNaN(sticks) && sticks > 0 ? sticks : DEFAULT_SETTINGS.sticksPerPack;
+            settings.goalAmount = !isNaN(goal) && goal > 0 ? goal : DEFAULT_SETTINGS.goalAmount;
+            settings.currency = currency || DEFAULT_SETTINGS.currency;
+            settings.dayStartHour = !isNaN(dayStart) && dayStart >= 0 && dayStart <= 6 ? dayStart : DEFAULT_SETTINGS.dayStartHour;
+
+            saveData();
+            renderAll();
+            showToast('Настройки сохранены');
+        }
+
+        /**
+         * Backup & Restore
+         */
+        function exportBackup() {
+            const payload = JSON.stringify({
+                app: 'Glo Tracker',
+                exportedAt: new Date().toISOString(),
+                settings: settings,
+                entries: entries,
+                achievements: unlockedBadges
+            }, null, 2);
+
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = payload;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch (e) {}
+
+            try {
+                const blob = new Blob([payload], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateTag = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `glo-tracker-backup-${dateTag}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Бэкап скачан и скопирован');
+            } catch (e) {
+                showToast('JSON скопирован в буфер');
+            }
+        }
+
+        function openImportModal() {
+            document.getElementById('import-textarea').value = '';
+            const modal = document.getElementById('import-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeImportModal() {
+            const modal = document.getElementById('import-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleImportFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('import-textarea').value = e.target.result;
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function applyImportFromText() {
+            const raw = document.getElementById('import-textarea').value.trim();
+            if (!raw) {
+                showToast('Вставьте данные JSON');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed.settings && typeof parsed.settings === 'object') {
+                    settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+                }
+                if (Array.isArray(parsed.entries)) {
+                    entries = parsed.entries.filter(item => item && (item.type === 'saved' || item.type === 'extra') && typeof item.ts === 'number');
+                }
+                if (parsed.achievements && typeof parsed.achievements === 'object') {
+                    unlockedBadges = parsed.achievements;
+                }
+                saveData();
+                populateSettingsUI();
+                renderAll();
+                closeImportModal();
+                showToast('Данные восстановлены');
+            } catch (err) {
+                showToast('Ошибка: неверный JSON');
+            }
+        }
+
+        /**
+         * Reset Modal
+         */
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAll() {
+            entries = [];
+            unlockedBadges = {};
+            settings = { ...DEFAULT_SETTINGS };
+            saveData();
+            populateSettingsUI();
+            renderAll();
+            closeResetModal();
+            showToast('Все данные сброшены');
+        }
+
+        /**
+         * Toast Utility
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.remove('toast-enter');
+            void toast.offsetWidth;
+            toast.classList.add('toast-enter');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 1800);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
 </body>
 </html>
