@@ -77,12 +77,254 @@
             -webkit-backdrop-filter: blur(20px);
         }
     </style>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let db = null;
+        let auth = null;
+        let currentUid = null;
+        let cloudReady = false;
+
+        async function initCloudBackend() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUid = auth.currentUser?.uid || null;
+                cloudReady = Boolean(currentUid);
+            } catch (err) {
+                console.error('Cloud init error:', err);
+            }
+        }
+
+        function getProfileDocRef(loginKey) {
+            if (!db || !currentUid || !loginKey) return null;
+            return doc(db, 'artifacts', appId, 'users', currentUid, 'glo_profiles', loginKey);
+        }
+
+        function getPublicLeaderboardColRef() {
+            if (!db || !currentUid) return null;
+            return collection(db, 'artifacts', appId, 'public', 'data', 'glo_leaderboard');
+        }
+
+        function getPublicFeedColRef() {
+            if (!db || !currentUid) return null;
+            return collection(db, 'artifacts', appId, 'public', 'data', 'glo_community_feed');
+        }
+
+        async function hashPassword(login, password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(`${login.toLowerCase()}::${password}`);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        window.CloudAuth = {
+            isReady: () => cloudReady,
+            async registerUser(login, password, initialPayload) {
+                await initCloudBackend();
+                if (!cloudReady) throw new Error('Облако недоступно');
+                const key = encodeURIComponent(login.trim().toLowerCase());
+                const ref = getProfileDocRef(key);
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    throw new Error('Такой логин уже занят');
+                }
+                const passHash = await hashPassword(login.trim(), password);
+                const record = {
+                    login: login.trim(),
+                    passHash,
+                    role: 'user',
+                    updatedAt: Date.now(),
+                    data: initialPayload
+                };
+                const lbCol = getPublicLeaderboardColRef();
+                if (lbCol) {
+                    const existingLbSnap = await getDocs(lbCol);
+                    if (existingLbSnap.size === 0) {
+                        record.role = 'admin';
+                    }
+                }
+                await setDoc(ref, record);
+                return { login: login.trim(), role: record.role, data: initialPayload };
+            },
+            async loginUser(login, password) {
+                await initCloudBackend();
+                if (!cloudReady) throw new Error('Облако недоступно');
+                const key = encodeURIComponent(login.trim().toLowerCase());
+                const ref = getProfileDocRef(key);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) {
+                    throw new Error('Пользователь не найден');
+                }
+                const record = snap.data();
+                const passHash = await hashPassword(login.trim(), password);
+                if (record.passHash !== passHash) {
+                    throw new Error('Неверный пароль');
+                }
+                let role = record.role || 'user';
+                if (!record.role) {
+                    const lbCol = getPublicLeaderboardColRef();
+                    if (lbCol) {
+                        const lbSnap = await getDocs(lbCol);
+                        if (lbSnap.size === 0) {
+                            role = 'admin';
+                            await setDoc(ref, { ...record, role: 'admin' });
+                        }
+                    }
+                }
+                return { login: record.login || login.trim(), role, data: record.data || {} };
+            },
+            async syncUserData(login, payload, summary = null) {
+                if (!cloudReady || !login) return;
+                try {
+                    const key = encodeURIComponent(login.trim().toLowerCase());
+                    const ref = getProfileDocRef(key);
+                    const snap = await getDoc(ref);
+                    const existing = snap.exists() ? snap.data() : {};
+                    const role = existing.role || (window.getActiveUserRole ? window.getActiveUserRole() : 'user');
+                    await setDoc(ref, {
+                        ...existing,
+                        login: login.trim(),
+                        role,
+                        updatedAt: Date.now(),
+                        data: payload
+                    });
+
+                    if (summary) {
+                        const lbCol = getPublicLeaderboardColRef();
+                        if (lbCol) {
+                            await setDoc(doc(lbCol, key), {
+                                login: login.trim(),
+                                role,
+                                savedCount: summary.savedCount || 0,
+                                savedMoney: Math.round(summary.savedMoney || 0),
+                                currentStreak: summary.currentStreak || 0,
+                                currency: summary.currency || '₸',
+                                updatedAt: Date.now()
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.error('Sync error:', err);
+                }
+            },
+            async setMemberRole(targetLogin, newRole) {
+                await initCloudBackend();
+                if (!cloudReady || !targetLogin) return false;
+                const safeRole = newRole === 'admin' ? 'admin' : 'user';
+                const key = encodeURIComponent(targetLogin.trim().toLowerCase());
+                const ref = getProfileDocRef(key);
+                if (ref) {
+                    const snap = await getDoc(ref);
+                    if (snap.exists()) {
+                        const current = snap.data();
+                        await setDoc(ref, { ...current, role: safeRole, updatedAt: Date.now() });
+                    }
+                }
+                const lbCol = getPublicLeaderboardColRef();
+                if (lbCol) {
+                    const lbDocRef = doc(lbCol, key);
+                    const lbSnap = await getDoc(lbDocRef);
+                    if (lbSnap.exists()) {
+                        await setDoc(lbDocRef, { ...lbSnap.data(), role: safeRole, updatedAt: Date.now() });
+                    }
+                }
+                return true;
+            },
+            async fetchLeaderboard() {
+                await initCloudBackend();
+                const lbCol = getPublicLeaderboardColRef();
+                if (!lbCol) return [];
+                const snap = await getDocs(lbCol);
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                return items.sort((a, b) => (b.savedCount || 0) - (a.savedCount || 0));
+            },
+            async postFeedItem(item) {
+                await initCloudBackend();
+                const feedCol = getPublicFeedColRef();
+                if (!feedCol) return null;
+                const docId = item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                const payload = {
+                    id: docId,
+                    author: item.author,
+                    kind: item.kind, // 'event' | 'message'
+                    text: item.text,
+                    ts: item.ts || Date.now()
+                };
+                await setDoc(doc(feedCol, docId), payload);
+                return payload;
+            },
+            async fetchFeedItems() {
+                await initCloudBackend();
+                const feedCol = getPublicFeedColRef();
+                if (!feedCol) return [];
+                const snap = await getDocs(feedCol);
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                return items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            },
+            async deleteFeedItem(id) {
+                await initCloudBackend();
+                const feedCol = getPublicFeedColRef();
+                if (!feedCol || !id) return;
+                await deleteDoc(doc(feedCol, id));
+            }
+        };
+
+        initCloudBackend();
+    </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
     <div id="toast" class="fixed top-safe left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-800/95 border border-slate-700/80 text-sm font-medium text-white shadow-xl backdrop-blur-md whitespace-nowrap">
         Сохранено
+    </div>
+
+    <!-- Auth Gate Modal / Screen (Login + Password for Multi-User Access) -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#090d16]/95 backdrop-blur-md p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
+            <div>
+                <span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-400">Glo Tracker · Аккаунт</span>
+                <h2 id="auth-title" class="text-xl font-bold text-white mt-1">Вход в профиль</h2>
+                <p id="auth-subtitle" class="text-xs text-slate-400 mt-1">Логин и пароль сохранят вашу статистику в облаке и позволят пользоваться другим людям отдельно.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-950 border border-slate-800">
+                <button id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition-colors">Вход</button>
+                <button id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-semibold text-slate-400 transition-colors">Регистрация</button>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <div>
+                    <label for="auth-login-input" class="block text-xs font-medium text-slate-300 mb-1">Логин</label>
+                    <input id="auth-login-input" type="text" autocomplete="username" placeholder="например, alex_kz" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="auth-password-input" class="block text-xs font-medium text-slate-300 mb-1">Пароль</label>
+                    <input id="auth-password-input" type="password" autocomplete="current-password" placeholder="минимум 4 символа" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+
+            <div id="auth-error-msg" class="hidden rounded-xl bg-rose-950/60 border border-rose-800/60 px-3 py-2 text-xs text-rose-300"></div>
+
+            <button id="auth-submit-btn" onclick="submitAuthForm()" class="pressable w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white shadow-lg shadow-emerald-950/50 transition-colors">
+                Войти
+            </button>
+        </div>
     </div>
 
     <!-- Main Scrollable Content Area -->
@@ -429,20 +671,92 @@
             </div>
 
             <!-- Reset Data Button -->
+            <button onclick="logoutAccount()" class="pressable w-full py-3 rounded-2xl bg-slate-800/90 border border-slate-700 text-sm font-semibold text-slate-200 flex items-center justify-center gap-2">
+                <span>Выйти из аккаунта</span>
+                <span id="active-user-badge" class="text-xs text-emerald-400"></span>
+            </button>
+
             <button onclick="openResetModal()" class="pressable w-full py-3.5 rounded-2xl bg-rose-950/60 border border-rose-900/60 text-sm font-semibold text-rose-400">
                 Сбросить все данные
             </button>
 
             <p class="text-center text-[11px] text-slate-500">
-                Все данные хранятся локально на вашем устройстве.
+                Данные синхронизируются с облачным профилем пользователя.
             </p>
+        </section>
+
+        <!-- ==================== TAB 4: ЛЕНТА И ЛИДЕРЫ ==================== -->
+        <section id="tab-feed" class="tab-pane hidden flex-col gap-4">
+            <div class="flex items-center justify-between pt-1">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-white">Лента</h1>
+                    <p class="text-xs text-slate-400 mt-0.5">Лидеры, события и сообщения с модерацией</p>
+                </div>
+                <button onclick="refreshCommunityTab()" class="pressable px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200">
+                    Обновить ↻
+                </button>
+            </div>
+
+            <!-- Leaderboard Card -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-white">Таблица лидеров</h2>
+                    <span class="text-[11px] text-amber-400 font-medium">По удержанным стикам</span>
+                </div>
+                <div id="leaderboard-list" class="flex flex-col gap-2">
+                    <div class="text-xs text-slate-500 py-2">Загрузка участников...</div>
+                </div>
+            </div>
+
+            <!-- Admin Role Management Panel (Visible only to Admin) -->
+            <div id="admin-roles-panel" class="hidden rounded-3xl bg-amber-950/25 border border-amber-500/30 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-amber-300">Управление ролями (Админ)</h2>
+                    <span class="text-[11px] text-amber-400/80">Назначение прав</span>
+                </div>
+                <div id="admin-roles-list" class="flex flex-col gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Message Composer with Basic Moderation -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-white">Написать в ленту</h2>
+                    <span class="text-[11px] text-slate-500">Антиспам и фильтр</span>
+                </div>
+                <div class="flex gap-2">
+                    <input id="feed-message-input" type="text" maxlength="160" placeholder="Короткое сообщение или настрой..." class="flex-1 rounded-2xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <button onclick="sendFeedMessage()" class="pressable px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shrink-0">
+                        Отправить
+                    </button>
+                </div>
+                <p id="moderation-hint" class="text-[11px] text-slate-500">
+                    Без ссылок, грубости и частых повторов (пауза 10 сек). Скрыть чужое или удалить своё можно прямо в ленте.
+                </p>
+            </div>
+
+            <!-- Live Feed Stream -->
+            <div class="flex flex-col gap-2.5">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-sm font-semibold text-slate-300">События и сообщения</h2>
+                    <button onclick="clearHiddenFeedAuthors()" class="text-[11px] text-slate-400 hover:text-slate-200">
+                        Сбросить скрытых (<span id="hidden-authors-count">0</span>)
+                    </button>
+                </div>
+                <div id="community-feed-list" class="flex flex-col gap-2">
+                    <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 text-center text-xs text-slate-500">
+                        Пока записей нет
+                    </div>
+                </div>
+            </div>
         </section>
 
     </main>
 
     <!-- Bottom Tab Navigation Bar -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 glass-bar border-t border-slate-800/80 pb-safe">
-        <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+        <div class="max-w-md mx-auto grid grid-cols-4 h-16">
             <button id="nav-home" onclick="switchTab('home')" class="flex flex-col items-center justify-center gap-1 text-emerald-400 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
@@ -454,6 +768,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
                 <span class="text-[10px] font-semibold">Статистика</span>
+            </button>
+            <button id="nav-feed" onclick="switchTab('feed')" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
+                </svg>
+                <span class="text-[10px] font-semibold">Лента</span>
             </button>
             <button id="nav-settings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -502,7 +822,8 @@
         const STORAGE_KEY_SETTINGS = 'glo_tracker_settings_v1';
         const STORAGE_KEY_ENTRIES = 'glo_tracker_entries_v1';
         const STORAGE_KEY_ACHIEVEMENTS = 'glo_tracker_achievements_v1';
-
+        const STORAGE_KEY_SESSION = 'glo_tracker_active_user_v1';
+        const STORAGE_KEY_ROLE = 'glo_tracker_active_role_v1';
         const DEFAULT_SETTINGS = {
             packPrice: 1220,
             sticksPerPack: 20,
@@ -559,10 +880,20 @@
         let settings = { ...DEFAULT_SETTINGS };
         let entries = []; // { id: string, type: 'saved' | 'extra', ts: number }
         let unlockedBadges = {}; // { [id]: timestamp }
+        let activeUserLogin = '';
+        let activeUserRole = 'user'; // 'admin' | 'user'
+        let authMode = 'login';
         let currentStatsPeriod = 'day';
         let toastTimeout = null;
         let currentNoteIndex = 0;
         let currentSavedTipIndex = 0;
+        let leaderboardCache = [];
+        let feedCache = [];
+        let hiddenAuthors = [];
+        let lastMessageSentAt = 0;
+        let lastMessageNormalized = '';
+
+        const BLOCKED_WORDS = ['спам', 'казино', 'ставки', 'крипта', '18+', 'хуй', 'пизд', 'бля', 'сука', 'ебан', 'мудак', 'идиот'];
 
         /**
          * Initialize App
@@ -572,8 +903,142 @@
             pickOpenNote();
             populateSettingsUI();
             renderAll();
+            updateAuthUI();
+            if (activeUserLogin) {
+                refreshCommunityTab();
+            }
             // Update live "Чисто уже" timer every second
             setInterval(renderCleanTimer, 1000);
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const loginTab = document.getElementById('auth-tab-login');
+            const regTab = document.getElementById('auth-tab-register');
+            const titleEl = document.getElementById('auth-title');
+            const submitEl = document.getElementById('auth-submit-btn');
+            const errEl = document.getElementById('auth-error-msg');
+            if (errEl) errEl.classList.add('hidden');
+
+            if (mode === 'login') {
+                loginTab.className = 'py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition-colors';
+                regTab.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition-colors';
+                titleEl.textContent = 'Вход в профиль';
+                submitEl.textContent = 'Войти';
+            } else {
+                regTab.className = 'py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition-colors';
+                loginTab.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition-colors';
+                titleEl.textContent = 'Создать аккаунт';
+                submitEl.textContent = 'Зарегистрироваться';
+            }
+        }
+
+        function showAuthError(msg) {
+            const errEl = document.getElementById('auth-error-msg');
+            if (!errEl) return;
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+        }
+
+        function updateAuthUI() {
+            const authScreen = document.getElementById('auth-screen');
+            const userBadge = document.getElementById('active-user-badge');
+            if (userBadge) {
+                const roleLabel = activeUserRole === 'admin' ? 'Админ' : 'Пользователь';
+                userBadge.textContent = activeUserLogin ? `(${activeUserLogin} · ${roleLabel})` : '';
+            }
+            if (authScreen) {
+                if (activeUserLogin) {
+                    authScreen.classList.add('hidden');
+                } else {
+                    authScreen.classList.remove('hidden');
+                }
+            }
+        }
+
+        window.getActiveUserRole = function() {
+            return activeUserRole;
+        };
+
+        function isCurrentUserAdmin() {
+            return activeUserRole === 'admin';
+        }
+
+        async function submitAuthForm() {
+            const loginInput = document.getElementById('auth-login-input');
+            const passInput = document.getElementById('auth-password-input');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const login = (loginInput?.value || '').trim();
+            const password = passInput?.value || '';
+
+            if (login.length < 2) {
+                showAuthError('Введите логин (минимум 2 символа)');
+                return;
+            }
+            if (password.length < 4) {
+                showAuthError('Введите пароль (минимум 4 символа)');
+                return;
+            }
+
+            if (!window.CloudAuth) {
+                showAuthError('Модуль облака не загружен');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            const errEl = document.getElementById('auth-error-msg');
+            if (errEl) errEl.classList.add('hidden');
+
+            try {
+                if (authMode === 'register') {
+                    const initialPayload = {
+                        settings: { ...DEFAULT_SETTINGS },
+                        entries: [],
+                        achievements: {}
+                    };
+                    const res = await window.CloudAuth.registerUser(login, password, initialPayload);
+                    activeUserLogin = res.login;
+                    activeUserRole = res.role || 'user';
+                    settings = { ...DEFAULT_SETTINGS };
+                    entries = [];
+                    unlockedBadges = {};
+                } else {
+                    const res = await window.CloudAuth.loginUser(login, password);
+                    activeUserLogin = res.login;
+                    activeUserRole = res.role || 'user';
+                    const d = res.data || {};
+                    settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
+                    entries = Array.isArray(d.entries) ? d.entries : [];
+                    unlockedBadges = d.achievements && typeof d.achievements === 'object' ? d.achievements : {};
+                }
+
+                saveData({
+                    savedCount: entries.filter(e => e.type === 'saved').length,
+                    savedMoney: entries.filter(e => e.type === 'saved').length * getPricePerStick(),
+                    currentStreak: calculateStreaks().currentStreak,
+                    currency: settings.currency
+                });
+                populateSettingsUI();
+                renderAll();
+                updateAuthUI();
+                if (passInput) passInput.value = '';
+                showToast(`Добро пожаловать, ${activeUserLogin} (${activeUserRole === 'admin' ? 'Админ' : 'Пользователь'})`);
+            } catch (err) {
+                showAuthError(err?.message || 'Ошибка авторизации');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        function logoutAccount() {
+            activeUserLogin = '';
+            activeUserRole = 'user';
+            try {
+                localStorage.removeItem(STORAGE_KEY_SESSION);
+                localStorage.removeItem(STORAGE_KEY_ROLE);
+            } catch (e) {}
+            updateAuthUI();
+            showToast('Вы вышли из аккаунта');
         }
 
         function pickOpenNote() {
@@ -627,6 +1092,14 @@
 
         function loadData() {
             try {
+                const savedSession = localStorage.getItem(STORAGE_KEY_SESSION);
+                if (savedSession) {
+                    activeUserLogin = savedSession;
+                }
+                const savedRole = localStorage.getItem(STORAGE_KEY_ROLE);
+                if (savedRole === 'admin' || savedRole === 'user') {
+                    activeUserRole = savedRole;
+                }
                 const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
                 if (rawSettings) {
                     settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
@@ -640,6 +1113,11 @@
                 if (rawBadges) {
                     unlockedBadges = JSON.parse(rawBadges) || {};
                 }
+                const rawHidden = localStorage.getItem('glo_tracker_hidden_authors_v1');
+                if (rawHidden) {
+                    const parsedHidden = JSON.parse(rawHidden);
+                    if (Array.isArray(parsedHidden)) hiddenAuthors = parsedHidden;
+                }
             } catch (err) {
                 console.error('Ошибка загрузки данных:', err);
                 entries = [];
@@ -647,11 +1125,23 @@
             }
         }
 
-        function saveData() {
+        function saveData(summary = null) {
             try {
+                if (activeUserLogin) {
+                    localStorage.setItem(STORAGE_KEY_SESSION, activeUserLogin);
+                    localStorage.setItem(STORAGE_KEY_ROLE, activeUserRole);
+                }
                 localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
                 localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
                 localStorage.setItem(STORAGE_KEY_ACHIEVEMENTS, JSON.stringify(unlockedBadges));
+                localStorage.setItem('glo_tracker_hidden_authors_v1', JSON.stringify(hiddenAuthors));
+                if (activeUserLogin && window.CloudAuth) {
+                    window.CloudAuth.syncUserData(activeUserLogin, {
+                        settings,
+                        entries,
+                        achievements: unlockedBadges
+                    }, summary);
+                }
             } catch (err) {
                 console.error('Ошибка сохранения данных:', err);
                 showToast('Ошибка сохранения в памяти');
@@ -873,12 +1363,313 @@
                 ts: Date.now()
             };
             entries.push(entry);
-            saveData();
+            const stickPrice = getPricePerStick();
+            const totalSavedCount = entries.filter(e => e.type === 'saved').length;
+            const streaks = calculateStreaks();
+            saveData({
+                savedCount: totalSavedCount,
+                savedMoney: totalSavedCount * stickPrice,
+                currentStreak: streaks.currentStreak,
+                currency: settings.currency
+            });
             renderAll();
 
             if (navigator.vibrate) {
                 navigator.vibrate(type === 'saved' ? 20 : [15, 30, 15]);
             }
+
+            const p = formatStickPrice(stickPrice);
+            if (type === 'saved') {
+                currentSavedTipIndex = Math.floor(Math.random() * SAVED_INTERACTIVE_TIPS.length);
+                showSavedInteractiveBanner();
+                showToast(`Устоял! +${p} в экономию`);
+                publishCommunityEvent(`удержал стик (+${p})`);
+            } else {
+                dismissSavedBanner();
+                showToast(`Лишняя: −${p}`);
+                publishCommunityEvent(`отметил лишний стик (−${p})`);
+            }
+        }
+
+        async function publishCommunityEvent(actionText) {
+            if (!activeUserLogin || !window.CloudAuth) return;
+            try {
+                const item = await window.CloudAuth.postFeedItem({
+                    author: activeUserLogin,
+                    kind: 'event',
+                    text: actionText,
+                    ts: Date.now()
+                });
+                if (item) {
+                    feedCache = [item, ...feedCache.filter(x => x.id !== item.id)].slice(0, 40);
+                    renderCommunityFeed();
+                }
+            } catch (err) {
+                console.error('Feed event publish failed:', err);
+            }
+        }
+
+        function moderateMessageText(rawText) {
+            const cleaned = rawText.replace(/\s+/g, ' ').trim();
+            if (cleaned.length < 2) {
+                return { ok: false, reason: 'Сообщение слишком короткое' };
+            }
+            if (cleaned.length > 160) {
+                return { ok: false, reason: 'Максимум 160 символов' };
+            }
+            if (/https?:\/\/|www\.|\.(ru|kz|com|org|net|gg|me)\b/i.test(cleaned)) {
+                return { ok: false, reason: 'Ссылки в ленте запрещены' };
+            }
+            const lower = cleaned.toLowerCase();
+            if (BLOCKED_WORDS.some(word => lower.includes(word))) {
+                return { ok: false, reason: 'Сообщение не прошло базовую модерацию' };
+            }
+            const now = Date.now();
+            if (now - lastMessageSentAt < 10000) {
+                return { ok: false, reason: 'Подождите пару секунд перед следующим сообщением' };
+            }
+            if (lastMessageNormalized && lastMessageNormalized === lower) {
+                return { ok: false, reason: 'Не отправляйте одинаковые сообщения подряд' };
+            }
+            return { ok: true, text: cleaned, normalized: lower };
+        }
+
+        async function sendFeedMessage() {
+            const input = document.getElementById('feed-message-input');
+            if (!input) return;
+            if (!activeUserLogin) {
+                showToast('Войдите в аккаунт для отправки');
+                return;
+            }
+            const check = moderateMessageText(input.value);
+            if (!check.ok) {
+                showToast(check.reason);
+                return;
+            }
+
+            lastMessageSentAt = Date.now();
+            lastMessageNormalized = check.normalized;
+            input.value = '';
+
+            if (window.CloudAuth) {
+                const item = await window.CloudAuth.postFeedItem({
+                    author: activeUserLogin,
+                    kind: 'message',
+                    text: check.text,
+                    ts: Date.now()
+                });
+                if (item) {
+                    feedCache = [item, ...feedCache.filter(x => x.id !== item.id)].slice(0, 40);
+                    renderCommunityFeed();
+                }
+            }
+            showToast('Сообщение отправлено');
+        }
+
+        function hideFeedAuthor(authorLogin) {
+            if (!authorLogin || authorLogin === activeUserLogin) return;
+            if (!hiddenAuthors.includes(authorLogin)) {
+                hiddenAuthors.push(authorLogin);
+                saveData();
+                renderCommunityFeed();
+                showToast(`Скрыты записи от ${authorLogin}`);
+            }
+        }
+
+        function clearHiddenFeedAuthors() {
+            hiddenAuthors = [];
+            saveData();
+            renderCommunityFeed();
+            showToast('Список скрытых очищен');
+        }
+
+        async function deleteFeedEntry(id) {
+            if (!id) return;
+            const target = feedCache.find(x => x.id === id);
+            const isOwn = target && activeUserLogin && target.author && target.author.toLowerCase() === activeUserLogin.toLowerCase();
+            if (!isOwn && !isCurrentUserAdmin()) {
+                showToast('Удалять чужие записи может только администратор');
+                return;
+            }
+            feedCache = feedCache.filter(x => x.id !== id);
+            renderCommunityFeed();
+            if (window.CloudAuth) {
+                await window.CloudAuth.deleteFeedItem(id);
+            }
+            showToast('Запись удалена');
+        }
+
+        async function refreshCommunityTab() {
+            if (!window.CloudAuth) return;
+            try {
+                const [lb, feed] = await Promise.all([
+                    window.CloudAuth.fetchLeaderboard(),
+                    window.CloudAuth.fetchFeedItems()
+                ]);
+                leaderboardCache = Array.isArray(lb) ? lb : [];
+                feedCache = Array.isArray(feed) ? feed : [];
+                renderLeaderboard();
+                renderCommunityFeed();
+            } catch (err) {
+                console.error('Community refresh error:', err);
+            }
+        }
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            if (!listEl) return;
+
+            if (!leaderboardCache.length) {
+                listEl.innerHTML = `<div class="text-xs text-slate-500 py-2">Участников пока нет</div>`;
+                return;
+            }
+
+            listEl.innerHTML = leaderboardCache.slice(0, 10).map((row, idx) => {
+                const isMe = activeUserLogin && row.login && row.login.toLowerCase() === activeUserLogin.toLowerCase();
+                const isRowAdmin = row.role === 'admin';
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                return `
+                    <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between border ${isMe ? 'bg-emerald-950/35 border-emerald-500/35' : 'bg-slate-950/60 border-slate-800/80'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-xs font-bold text-slate-300 w-6 text-center shrink-0">${medal}</span>
+                            <span class="text-xs font-bold text-white truncate">${escapeHtml(row.login || 'Участник')}</span>
+                            ${isRowAdmin ? '<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-semibold">Админ</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 font-medium">Пользователь</span>'}
+                            ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-semibold">Вы</span>' : ''}
+                        </div>
+                        <div class="text-right tabular-nums shrink-0">
+                            <div class="text-xs font-bold text-emerald-400">${row.savedCount || 0} стиков</div>
+                            <div class="text-[10px] text-slate-400">серия ${row.currentStreak || 0} дн.</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderAdminRolesPanel();
+        }
+
+        function renderAdminRolesPanel() {
+            const panel = document.getElementById('admin-roles-panel');
+            const listEl = document.getElementById('admin-roles-list');
+            if (!panel || !listEl) return;
+
+            if (!isCurrentUserAdmin()) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            panel.classList.remove('hidden');
+
+            if (!leaderboardCache.length) {
+                listEl.innerHTML = `<div class="text-xs text-slate-400">Список участников пуст</div>`;
+                return;
+            }
+
+            listEl.innerHTML = leaderboardCache.map(row => {
+                const login = row.login || 'Участник';
+                const isTargetAdmin = row.role === 'admin';
+                const isSelf = activeUserLogin && login.toLowerCase() === activeUserLogin.toLowerCase();
+                const nextRole = isTargetAdmin ? 'user' : 'admin';
+                const btnLabel = isTargetAdmin ? 'Снять админа' : 'Сделать админом';
+
+                return `
+                    <div class="rounded-2xl bg-slate-950/75 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-white truncate">${escapeHtml(login)}</div>
+                            <div class="text-[10px] ${isTargetAdmin ? 'text-amber-300' : 'text-slate-400'}">
+                                Текущая роль: ${isTargetAdmin ? 'Админ' : 'Пользователь'}${isSelf ? ' (вы)' : ''}
+                            </div>
+                        </div>
+                        <button onclick="assignMemberRole('${escapeAttr(login)}', '${nextRole}')" class="pressable px-3 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 ${isTargetAdmin ? 'bg-slate-800 text-slate-200 border border-slate-700' : 'bg-amber-500/20 text-amber-300 border border-amber-400/35'}">
+                            ${btnLabel}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function assignMemberRole(targetLogin, newRole) {
+            if (!isCurrentUserAdmin()) {
+                showToast('Недостаточно прав');
+                return;
+            }
+            if (!targetLogin) return;
+
+            const safeRole = newRole === 'admin' ? 'admin' : 'user';
+            if (window.CloudAuth && window.CloudAuth.setMemberRole) {
+                await window.CloudAuth.setMemberRole(targetLogin, safeRole);
+            }
+
+            leaderboardCache = leaderboardCache.map(item =>
+                item.login && item.login.toLowerCase() === targetLogin.toLowerCase()
+                    ? { ...item, role: safeRole }
+                    : item
+            );
+
+            if (activeUserLogin && targetLogin.toLowerCase() === activeUserLogin.toLowerCase()) {
+                activeUserRole = safeRole;
+                updateAuthUI();
+                saveData();
+            }
+
+            renderLeaderboard();
+            renderCommunityFeed();
+            showToast(`${targetLogin}: роль «${safeRole === 'admin' ? 'Админ' : 'Пользователь'}»`);
+        }
+
+        function renderCommunityFeed() {
+            const listEl = document.getElementById('community-feed-list');
+            const hiddenCountEl = document.getElementById('hidden-authors-count');
+            if (!listEl) return;
+
+            if (hiddenCountEl) {
+                hiddenCountEl.textContent = String(hiddenAuthors.length);
+            }
+
+            const visibleItems = feedCache.filter(item => !hiddenAuthors.includes(item.author)).slice(0, 25);
+            if (!visibleItems.length) {
+                listEl.innerHTML = `<div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 text-center text-xs text-slate-500">Пока записей нет</div>`;
+                return;
+            }
+
+            listEl.innerHTML = visibleItems.map(item => {
+                const d = new Date(item.ts || Date.now());
+                const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                const isOwn = activeUserLogin && item.author && item.author.toLowerCase() === activeUserLogin.toLowerCase();
+                const canDelete = isOwn || isCurrentUserAdmin();
+                const isMessage = item.kind === 'message';
+
+                return `
+                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-xs font-bold text-slate-200 truncate">${escapeHtml(item.author || 'Гость')}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-lg font-semibold ${isMessage ? 'bg-sky-500/15 text-sky-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                                    ${isMessage ? 'Сообщение' : 'Событие'}
+                                </span>
+                                <span class="text-[10px] text-slate-500">${timeStr}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${!isOwn && item.author ? `<button onclick="hideFeedAuthor('${escapeAttr(item.author)}')" class="text-[10px] text-slate-500 hover:text-amber-300">Скрыть</button>` : ''}
+                                ${canDelete ? `<button onclick="deleteFeedEntry('${escapeAttr(item.id)}')" class="text-[10px] text-slate-500 hover:text-rose-400">${isOwn ? 'Удалить' : 'Удалить (Админ)'}</button>` : ''}
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-snug break-words">${escapeHtml(item.text || '')}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        }
 
             const p = formatStickPrice(getPricePerStick());
             if (type === 'saved') {
@@ -910,10 +1701,11 @@
          * Navigation
          */
         function switchTab(tabName) {
-            const tabs = ['home', 'stats', 'settings'];
+            const tabs = ['home', 'stats', 'feed', 'settings'];
             tabs.forEach(t => {
                 const section = document.getElementById(`tab-${t}`);
                 const navBtn = document.getElementById(`nav-${t}`);
+                if (!section || !navBtn) return;
                 if (t === tabName) {
                     section.classList.remove('hidden');
                     section.classList.add('flex');
@@ -927,35 +1719,8 @@
                 }
             });
             renderAll();
-        }
-
-        /**
-         * Rendering
-         */
-        function renderAll() {
-            const stickPrice = getPricePerStick();
-            let totalSavedCount = 0;
-            entries.forEach(e => {
-                if (e.type === 'saved') totalSavedCount++;
-            });
-            const totalSavedMoney = totalSavedCount * stickPrice;
-            const streaks = calculateStreaks();
-            const forecast = calculateAnnualForecast(totalSavedMoney);
-
-            evaluateAchievements({
-                totalSavedCount,
-                totalSavedMoney,
-                hasCleanDay: streaks.hasCleanDay,
-                bestStreak: streaks.bestStreak,
-                forecastMoney: forecast.money
-            });
-
-            renderHome(totalSavedMoney, forecast, stickPrice);
-            renderCleanTimer();
-            renderStats(stickPrice, streaks, forecast);
-            const pricePreviewEl = document.getElementById('settings-price-preview');
-            if (pricePreviewEl) {
-                pricePreviewEl.textContent = formatStickPrice(stickPrice);
+            if (tabName === 'feed') {
+                refreshCommunityTab();
             }
         }
 
