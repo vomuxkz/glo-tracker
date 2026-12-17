@@ -1,28 +1,4 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Glo Tracker</title>
-
-    <!-- iOS Web App (PWA) Meta Tags -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Glo Tracker">
-    <meta name="theme-color" content="#0f172a">
-
-    <!-- Simple inline SVG favicon/app icon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Cpath d='M38 52l8 8 16-16' stroke='%2310b981' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Cpath d='M38 52l8 8 16-16' stroke='%2310b981' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Inter Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<!-- ... existing code ... -->
     <style>
         /* Native iOS feel & Safe Area Support */
         * {
@@ -96,7 +72,7 @@
     <main class="flex-1 w-full max-w-md mx-auto px-4 pt-safe pb-tabbar">
 
         <!-- ==================== TAB 1: ГЛАВНАЯ ==================== -->
-        <section id="tab-home" class="tab-pane flex flex-col gap-5">
+        <section id="tab-home" class="tab-pane flex flex-col gap-4">
             <!-- Header & Price Pill -->
             <div class="flex items-center justify-between pt-1">
                 <div>
@@ -105,8 +81,17 @@
                 </div>
                 <div class="px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center gap-1.5">
                     <span class="text-xs text-slate-400">1 стик:</span>
-                    <span id="price-per-stick-pill" class="text-xs font-semibold text-slate-100">42.5 ₸</span>
+                    <span id="price-per-stick-pill" class="text-xs font-semibold text-slate-100">61 ₸</span>
                 </div>
+            </div>
+
+            <!-- Live "Чисто уже" Timer Strip -->
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800/90 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span class="text-xs font-medium text-slate-300">Чисто уже</span>
+                </div>
+                <span id="clean-timer-value" class="text-sm font-bold text-emerald-400 tabular-nums">0 мин</span>
             </div>
 
             <!-- Today's Summary Card -->
@@ -130,10 +115,10 @@
             </div>
 
             <!-- Two Large Thumb-Friendly Action Buttons -->
-            <div class="flex flex-col gap-3.5 mt-1">
+            <div class="flex flex-col gap-3">
                 <!-- Saved / Resisted Button -->
-                <button id="btn-saved" onclick="logEvent('saved')" class="pressable w-full rounded-3xl p-6 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-900/40 border border-emerald-400/20 flex items-center justify-between">
-                    <div class="flex items-center gap-4 text-left">
+                <button id="btn-saved" onclick="logEvent('saved')" class="pressable w-full rounded-3xl p-5 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-900/40 border border-emerald-400/20 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5 text-left">
                         <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
                             <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -141,7 +126,7 @@
                         </div>
                         <div>
                             <div class="text-xl font-bold leading-tight">Устоял (+1)</div>
-                            <div class="text-xs text-emerald-100/85 mt-1">Хотел, но не покурил</div>
+                            <div class="text-xs text-emerald-100/85 mt-0.5">Хотел, но не покурил</div>
                         </div>
                     </div>
                     <div class="bg-black/20 rounded-2xl px-3.5 py-2 min-w-[3.2rem] text-center">
@@ -150,8 +135,8 @@
                 </button>
 
                 <!-- Extra / Unnecessary Stick Button -->
-                <button id="btn-extra" onclick="logEvent('extra')" class="pressable w-full rounded-3xl p-6 bg-gradient-to-br from-orange-500 to-rose-600 text-white shadow-lg shadow-rose-900/40 border border-rose-400/20 flex items-center justify-between">
-                    <div class="flex items-center gap-4 text-left">
+                <button id="btn-extra" onclick="logEvent('extra')" class="pressable w-full rounded-3xl p-5 bg-gradient-to-br from-orange-500 to-rose-600 text-white shadow-lg shadow-rose-900/40 border border-rose-400/20 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5 text-left">
                         <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
                             <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
@@ -159,7 +144,7 @@
                         </div>
                         <div>
                             <div class="text-xl font-bold leading-tight">Лишняя (+1)</div>
-                            <div class="text-xs text-orange-100/85 mt-1">От нечего делать / подряд</div>
+                            <div class="text-xs text-orange-100/85 mt-0.5">От нечего делать / подряд</div>
                         </div>
                     </div>
                     <div class="bg-black/20 rounded-2xl px-3.5 py-2 min-w-[3.2rem] text-center">
@@ -168,8 +153,38 @@
                 </button>
             </div>
 
+            <!-- Goal (100,000 ₸), Rank & Annual Forecast Card -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Уровень</div>
+                        <div id="home-rank-title" class="text-base font-bold text-white mt-0.5">Новичок</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[11px] text-slate-400">Цель</div>
+                        <div id="home-goal-target" class="text-sm font-bold text-emerald-400 tabular-nums">100 000 ₸</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span id="home-goal-current" class="text-slate-300 font-semibold tabular-nums">Накоплено: 0 ₸</span>
+                        <span id="home-goal-pct" class="text-emerald-400 font-bold tabular-nums">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div id="home-goal-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div id="home-next-step-hint" class="text-[11px] text-slate-400 mt-1.5">До следующего уровня: 10 000 ₸</div>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-400">Прогноз за год:</span>
+                    <span id="home-yearly-forecast" class="font-semibold text-slate-200 tabular-nums text-right">0 ₸ (0 пачек)</span>
+                </div>
+            </div>
+
             <!-- Subtle Undo Button -->
-            <div class="flex justify-center pt-2">
+            <div class="flex justify-center pt-1">
                 <button id="btn-undo" onclick="undoLastEvent()" class="pressable px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800/80 flex items-center gap-2 disabled:opacity-35 disabled:pointer-events-none">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4"/>
@@ -180,7 +195,7 @@
         </section>
 
         <!-- ==================== TAB 2: СТАТИСТИКА ==================== -->
-        <section id="tab-stats" class="tab-pane hidden flex-col gap-5">
+        <section id="tab-stats" class="tab-pane hidden flex-col gap-4">
             <div class="pt-1">
                 <h1 class="text-2xl font-bold tracking-tight text-white">Статистика</h1>
             </div>
@@ -191,6 +206,20 @@
                 <button onclick="setStatsPeriod('week')" data-period="week" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">Неделя</button>
                 <button onclick="setStatsPeriod('month')" data-period="month" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">Месяц</button>
                 <button onclick="setStatsPeriod('year')" data-period="year" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">Год</button>
+            </div>
+
+            <!-- Streak & Best Record Card -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
+                    <div class="text-xs font-medium text-slate-400">Без лишних подряд</div>
+                    <div id="stat-current-streak" class="text-xl font-extrabold text-emerald-400 mt-1 tabular-nums">0 дн.</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Текущая серия</div>
+                </div>
+                <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
+                    <div class="text-xs font-medium text-slate-400">Лучший рекорд</div>
+                    <div id="stat-best-streak" class="text-xl font-extrabold text-amber-400 mt-1 tabular-nums">0 дн.</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Максимум дней</div>
+                </div>
             </div>
 
             <!-- Stat Cards -->
@@ -207,13 +236,19 @@
                 </div>
             </div>
 
-            <!-- Net Balance Card -->
-            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-medium text-slate-400">Итоговый баланс</div>
-                    <div id="stat-period-label" class="text-[11px] text-slate-500 mt-0.5">За сегодня</div>
+            <!-- Net Balance & Annual Forecast Card -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-medium text-slate-400">Итоговый баланс</div>
+                        <div id="stat-period-label" class="text-[11px] text-slate-500 mt-0.5">За сегодня</div>
+                    </div>
+                    <div id="stat-net-money" class="text-2xl font-extrabold tabular-nums text-slate-200">0 ₸</div>
                 </div>
-                <div id="stat-net-money" class="text-2xl font-extrabold tabular-nums text-slate-200">0 ₸</div>
+                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Годовой прогноз:</span>
+                    <span id="stat-yearly-forecast" class="font-semibold text-emerald-400 tabular-nums">0 ₸ (0 пачек)</span>
+                </div>
             </div>
 
             <!-- Simple Comparison Bar Visualization -->
@@ -227,6 +262,28 @@
                     <div id="bar-extra-fill" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
                 </div>
                 <div id="bar-empty-hint" class="text-center text-xs text-slate-500 mt-2 hidden">Нет записей за этот период</div>
+            </div>
+
+            <!-- Time of Day Breakdown (Утро / День / Вечер / Ночь) -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-slate-200">По времени суток</h2>
+                    <span class="text-[11px] text-slate-500">«Лишняя» / «Устоял»</span>
+                </div>
+                <div id="time-of-day-breakdown" class="flex flex-col gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Achievements / Badges Grid -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-slate-200">Достижения</h2>
+                    <span id="achievements-counter" class="text-xs font-semibold text-amber-400 tabular-nums">0 / 8</span>
+                </div>
+                <div id="achievements-grid" class="grid grid-cols-2 gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
             </div>
 
             <!-- Recent Logs -->
@@ -255,6 +312,13 @@
                     <input id="input-sticks-per-pack" type="number" inputmode="numeric" min="1" step="1" class="w-28 text-right bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" onchange="saveSettingsFromUI()">
                 </div>
                 <div class="p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <label for="input-goal-amount" class="text-sm font-medium text-slate-200 block">Цель накопления</label>
+                        <span class="text-[11px] text-slate-500">Без привязки к вещи, по умолчанию 100 000</span>
+                    </div>
+                    <input id="input-goal-amount" type="number" inputmode="decimal" min="100" step="any" class="w-28 text-right bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" onchange="saveSettingsFromUI()">
+                </div>
+                <div class="p-4 flex items-center justify-between gap-4">
                     <label for="input-currency" class="text-sm font-medium text-slate-200">Валюта</label>
                     <select id="input-currency" class="w-28 text-right bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" onchange="saveSettingsFromUI()">
                         <option value="₸">₸ (Тенге)</option>
@@ -279,586 +343,817 @@
                     </select>
                 </div>
             </div>
-
-            <!-- Calculated Price Hint -->
-            <div class="px-2 text-xs text-slate-400 flex items-center justify-between">
-                <span>Расчётная стоимость 1 стика:</span>
-                <span id="settings-price-preview" class="font-semibold text-emerald-400">42.5 ₸</span>
-            </div>
-
-            <!-- Backup & Restore -->
-            <div class="flex flex-col gap-2.5 mt-2">
-                <h2 class="text-sm font-semibold text-slate-300 px-1">Резервная копия</h2>
-                <div class="grid grid-cols-2 gap-3">
-                    <button onclick="exportBackup()" class="pressable py-3 px-4 rounded-2xl bg-slate-800 border border-slate-700 text-sm font-semibold text-slate-100 flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                        Экспорт JSON
-                    </button>
-                    <button onclick="openImportModal()" class="pressable py-3 px-4 rounded-2xl bg-slate-800 border border-slate-700 text-sm font-semibold text-slate-100 flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                        </svg>
-                        Импорт JSON
-                    </button>
-                </div>
-                <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)">
-            </div>
-
-            <!-- Danger Zone -->
-            <div class="pt-4">
-                <button onclick="openResetModal()" class="pressable w-full py-3.5 rounded-2xl bg-rose-950/50 border border-rose-800/50 text-sm font-semibold text-rose-400">
-                    Сбросить все данные
-                </button>
-                <p class="text-center text-[11px] text-slate-500 mt-3">
-                    Все данные хранятся локально на вашем устройстве.
-                </p>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Bottom Tab Bar (iOS Style) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 glass-bar border-t border-slate-800/80 pb-safe">
-        <div class="max-w-md mx-auto grid grid-cols-3 pt-2">
-            <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center gap-1 py-1 text-emerald-400">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                </svg>
-                <span class="text-[10px] font-semibold">Главная</span>
-            </button>
-            <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center gap-1 py-1 text-slate-500">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                </svg>
-                <span class="text-[10px] font-semibold">Статистика</span>
-            </button>
-            <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-1 py-1 text-slate-500">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-                <span class="text-[10px] font-semibold">Настройки</span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- Custom Reset Confirmation Modal (No native confirm()) -->
-    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="w-full max-w-xs rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
-            <h3 class="text-lg font-bold text-white">Сбросить данные?</h3>
-            <p class="text-sm text-slate-400 mt-1.5">Все записи и история будут удалены без возможности восстановления.</p>
-            <div class="grid grid-cols-2 gap-3 mt-5">
-                <button onclick="closeResetModal()" class="pressable py-2.5 rounded-2xl bg-slate-800 text-sm font-semibold text-slate-200">Отмена</button>
-                <button onclick="confirmResetAll()" class="pressable py-2.5 rounded-2xl bg-rose-600 text-sm font-semibold text-white">Сбросить</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Custom Import JSON Modal -->
-    <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white">Импорт JSON</h3>
-                <button onclick="closeImportModal()" class="text-slate-400 hover:text-white p-1">✕</button>
-            </div>
-            <p class="text-xs text-slate-400">Вставьте сохранённый JSON ниже или выберите файл.</p>
-            <textarea id="import-textarea" rows="5" placeholder='{"settings": {...}, "entries": [...]}' class="w-full rounded-2xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-200 font-mono focus:outline-none focus:border-sky-500"></textarea>
-            <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="document.getElementById('import-file-input').click()" class="pressable py-2.5 rounded-2xl bg-slate-800 text-sm font-semibold text-slate-200">Выбрать файл</button>
-                <button onclick="applyImportFromText()" class="pressable py-2.5 rounded-2xl bg-sky-600 text-sm font-semibold text-white">Импортировать</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        /**
-         * Storage keys & Default State
-         */
-        const STORAGE_KEY_SETTINGS = 'glo_tracker_settings_v1';
-        const STORAGE_KEY_ENTRIES = 'glo_tracker_entries_v1';
-
-        const DEFAULT_SETTINGS = {
-            packPrice: 850,
-            sticksPerPack: 20,
-            currency: '₸',
-            dayStartHour: 4
-        };
-
-        let settings = { ...DEFAULT_SETTINGS };
-        let entries = []; // { id: string, type: 'saved' | 'extra', ts: number }
-        let currentStatsPeriod = 'day';
-        let toastTimeout = null;
-
-        /**
-         * Initialize App
-         */
-        function init() {
-            loadData();
-            populateSettingsUI();
-            renderAll();
-        }
-
-        function loadData() {
-            try {
-                const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
-                if (rawSettings) {
-                    settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
-                }
-                const rawEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
-                if (rawEntries) {
-                    entries = JSON.parse(rawEntries);
-                    if (!Array.isArray(entries)) entries = [];
-                }
-            } catch (err) {
-                console.error('Ошибка загрузки данных:', err);
-                entries = [];
-            }
-        }
-
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-                localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
-            } catch (err) {
-                console.error('Ошибка сохранения данных:', err);
-                showToast('Ошибка сохранения в памяти');
-            }
-        }
-
-        /**
-         * Helpers: Pricing & Formatting
-         */
-        function getPricePerStick() {
-            const price = parseFloat(settings.packPrice) || 0;
-            const count = Math.max(1, parseInt(settings.sticksPerPack, 10) || 20);
-            return price / count;
-        }
-
-        function formatMoney(amount) {
-            const rounded = Math.round(amount);
-            const sign = rounded < 0 ? '−' : '';
-            const formatted = Math.abs(rounded).toLocaleString('ru-RU');
-            return `${sign}${formatted} ${settings.currency}`;
-        }
-
-        function formatStickPrice(amount) {
-            const isInt = Math.abs(amount - Math.round(amount)) < 0.01;
-            const numStr = isInt ? Math.round(amount).toString() : amount.toFixed(1);
-            return `${numStr} ${settings.currency}`;
-        }
-
-        /**
-         * Returns the "logical" date string YYYY-MM-DD shifted by dayStartHour
-         */
-        function getLogicalDayKey(timestamp) {
-            const shiftMs = (parseInt(settings.dayStartHour, 10) || 0) * 3600 * 1000;
-            const shifted = new Date(timestamp - shiftMs);
-            const y = shifted.getFullYear();
-            const m = String(shifted.getMonth() + 1).padStart(2, '0');
-            const d = String(shifted.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function getTodayStartTimestamp() {
-            const now = Date.now();
-            const shiftHours = parseInt(settings.dayStartHour, 10) || 0;
-            const d = new Date(now - shiftHours * 3600 * 1000);
-            d.setHours(shiftHours, 0, 0, 0);
-            return d.getTime();
-        }
-
-        /**
-         * Core Actions
-         */
-        function logEvent(type) {
-            const entry = {
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                type: type,
-                ts: Date.now()
-            };
-            entries.push(entry);
-            saveData();
-            renderAll();
-
-            // Subtle vibration feedback on supported devices
-            if (navigator.vibrate) {
-                navigator.vibrate(type === 'saved' ? 20 : [15, 30, 15]);
-            }
-
-            const p = formatStickPrice(getPricePerStick());
-            if (type === 'saved') {
-                showToast(`Устоял! +${p} в экономию`);
-            } else {
-                showToast(`Лишняя: −${p}`);
-            }
-        }
-
-        function undoLastEvent() {
-            if (entries.length === 0) return;
-            const removed = entries.pop();
-            saveData();
-            renderAll();
-            showToast(removed.type === 'saved' ? 'Отменено: Устоял' : 'Отменено: Лишняя');
-        }
-
-        function deleteEntryById(id) {
-            entries = entries.filter(e => e.id !== id);
-            saveData();
-            renderAll();
-            showToast('Запись удалена');
-        }
-
-        /**
-         * Navigation
-         */
-        function switchTab(tabName) {
-            const tabs = ['home', 'stats', 'settings'];
-            tabs.forEach(t => {
-                const section = document.getElementById(`tab-${t}`);
-                const navBtn = document.getElementById(`nav-${t}`);
-                if (t === tabName) {
-                    section.classList.remove('hidden');
-                    section.classList.add('flex');
-                    navBtn.classList.add('text-emerald-400');
-                    navBtn.classList.remove('text-slate-500');
-                } else {
-                    section.classList.add('hidden');
-                    section.classList.remove('flex');
-                    navBtn.classList.remove('text-emerald-400');
-                    navBtn.classList.add('text-slate-500');
-                }
-            });
-            renderAll();
-        }
-
-        /**
-         * Rendering
-         */
-        function renderAll() {
-            renderHome();
-            renderStats();
-            document.getElementById('settings-price-preview').textContent = formatStickPrice(getPricePerStick());
-        }
-
-        function renderHome() {
-            const todayKey = getLogicalDayKey(Date.now());
-            const stickPrice = getPricePerStick();
-
-            // Pretty date label
-            const nowDate = new Date();
-            const dateStr = nowDate.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-            document.getElementById('today-date-label').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
-            document.getElementById('price-per-stick-pill').textContent = formatStickPrice(stickPrice);
-
-            let savedCount = 0;
-            let extraCount = 0;
-            entries.forEach(e => {
-                if (getLogicalDayKey(e.ts) === todayKey) {
-                    if (e.type === 'saved') savedCount++;
-                    if (e.type === 'extra') extraCount++;
-                }
-            });
-
-            const savedMoney = savedCount * stickPrice;
-            const extraMoney = extraCount * stickPrice;
-            const netMoney = savedMoney - extraMoney;
-
-            document.getElementById('btn-saved-count').textContent = savedCount;
-            document.getElementById('btn-extra-count').textContent = extraCount;
-            document.getElementById('today-saved-count-sub').textContent = `${savedCount} шт`;
-            document.getElementById('today-extra-count-sub').textContent = `${extraCount} шт`;
-            document.getElementById('today-saved-money').textContent = formatMoney(savedMoney);
-            document.getElementById('today-extra-money').textContent = formatMoney(extraMoney);
-
-            const netEl = document.getElementById('today-net-balance');
-            netEl.textContent = (netMoney > 0 ? '+' : '') + formatMoney(netMoney);
-            netEl.className = 'text-lg font-bold tabular-nums ' + (netMoney > 0 ? 'text-emerald-400' : netMoney < 0 ? 'text-rose-400' : 'text-slate-200');
-
-            // Undo button state
-            const undoBtn = document.getElementById('btn-undo');
-            undoBtn.disabled = entries.length === 0;
-        }
-
-        function setStatsPeriod(period) {
-            currentStatsPeriod = period;
-            renderStats();
-        }
-
-        function renderStats() {
-            // Update switcher buttons
-            document.querySelectorAll('.period-btn').forEach(btn => {
-                if (btn.dataset.period === currentStatsPeriod) {
-                    btn.className = 'period-btn py-2 rounded-xl text-xs font-semibold transition-colors bg-slate-700 text-white shadow-sm';
-                } else {
-                    btn.className = 'period-btn py-2 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200';
-                }
-            });
-
-            const now = Date.now();
-            const todayKey = getLogicalDayKey(now);
-            const stickPrice = getPricePerStick();
-            let cutoff = 0;
-            let periodLabel = 'За сегодня';
-
-            if (currentStatsPeriod === 'day') {
-                cutoff = getTodayStartTimestamp();
-                periodLabel = 'За сегодня';
-            } else if (currentStatsPeriod === 'week') {
-                cutoff = now - 7 * 24 * 3600 * 1000;
-                periodLabel = 'За последние 7 дней';
-            } else if (currentStatsPeriod === 'month') {
-                cutoff = now - 30 * 24 * 3600 * 1000;
-                periodLabel = 'За последние 30 дней';
-            } else if (currentStatsPeriod === 'year') {
-                cutoff = now - 365 * 24 * 3600 * 1000;
-                periodLabel = 'За последние 365 дней';
-            }
-
-            const filtered = entries.filter(e => {
-                if (currentStatsPeriod === 'day') {
-                    return getLogicalDayKey(e.ts) === todayKey;
-                }
-                return e.ts >= cutoff;
-            });
-
-            let savedCount = 0;
-            let extraCount = 0;
-            filtered.forEach(e => {
-                if (e.type === 'saved') savedCount++;
-                else if (e.type === 'extra') extraCount++;
-            });
-
-            const savedMoney = savedCount * stickPrice;
-            const extraMoney = extraCount * stickPrice;
-            const netMoney = savedMoney - extraMoney;
-
-            document.getElementById('stat-period-label').textContent = periodLabel;
-            document.getElementById('stat-saved-money').textContent = formatMoney(savedMoney);
-            document.getElementById('stat-saved-count').textContent = `${savedCount} шт`;
-            document.getElementById('stat-extra-money').textContent = formatMoney(extraMoney);
-            document.getElementById('stat-extra-count').textContent = `${extraCount} шт`;
-
-            const netEl = document.getElementById('stat-net-money');
-            netEl.textContent = (netMoney > 0 ? '+' : '') + formatMoney(netMoney);
-            netEl.className = 'text-2xl font-extrabold tabular-nums ' + (netMoney > 0 ? 'text-emerald-400' : netMoney < 0 ? 'text-rose-400' : 'text-slate-200');
-
-            // Comparison Bar
-            const total = savedCount + extraCount;
-            const emptyHint = document.getElementById('bar-empty-hint');
-            if (total === 0) {
-                document.getElementById('bar-saved-pct').textContent = '0%';
-                document.getElementById('bar-extra-pct').textContent = '0%';
-                document.getElementById('bar-saved-fill').style.width = '0%';
-                document.getElementById('bar-extra-fill').style.width = '0%';
-                emptyHint.classList.remove('hidden');
-            } else {
-                const savedPct = Math.round((savedCount / total) * 100);
-                const extraPct = 100 - savedPct;
-                document.getElementById('bar-saved-pct').textContent = `${savedPct}%`;
-                document.getElementById('bar-extra-pct').textContent = `${extraPct}%`;
-                document.getElementById('bar-saved-fill').style.width = `${savedPct}%`;
-                document.getElementById('bar-extra-fill').style.width = `${extraPct}%`;
-                emptyHint.classList.add('hidden');
-            }
-
-            // Recent logs (last 10 entries overall)
-            const recentList = document.getElementById('recent-logs-list');
-            const recent = [...entries].sort((a, b) => b.ts - a.ts).slice(0, 10);
-
-            if (recent.length === 0) {
-                recentList.innerHTML = `<div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 text-center text-xs text-slate-500">История пуста</div>`;
-                return;
-            }
-
-            recentList.innerHTML = recent.map(item => {
-                const d = new Date(item.ts);
-                const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-                const dayStr = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-                const isSaved = item.type === 'saved';
-                const badgeClass = isSaved
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20'
-                    : 'bg-rose-500/15 text-rose-400 border-rose-500/20';
-                const label = isSaved ? 'Устоял' : 'Лишняя';
-
-                return `
-                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border ${badgeClass}">${label}</span>
-                            <div class="text-xs text-slate-400">${dayStr}, ${timeStr}</div>
-                        </div>
-                        <button onclick="deleteEntryById('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 transition-colors" title="Удалить">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                            </svg>
-                        </button>
+<!-- ... existing code ... -->
+            <!-- Custom Import JSON Modal -->
+            <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+                <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-white">Импорт JSON</h3>
+                        <button onclick="closeImportModal()" class="text-slate-400 hover:text-white p-1">✕</button>
                     </div>
-                `;
-            }).join('');
-        }
+                    <p class="text-xs text-slate-400">Вставьте сохранённый JSON ниже или выберите файл.</p>
+                    <textarea id="import-textarea" rows="5" placeholder='{"settings": {...}, "entries": [...]}' class="w-full rounded-2xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-200 font-mono focus:outline-none focus:border-sky-500"></textarea>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="document.getElementById('import-file-input').click()" class="pressable py-2.5 rounded-2xl bg-slate-800 text-sm font-semibold text-slate-200">Выбрать файл</button>
+                        <button onclick="applyImportFromText()" class="pressable py-2.5 rounded-2xl bg-sky-600 text-sm font-semibold text-white">Импортировать</button>
+                    </div>
+                </div>
+            </div>
 
-        /**
-         * Settings Handlers
-         */
-        function populateSettingsUI() {
-            document.getElementById('input-pack-price').value = settings.packPrice;
-            document.getElementById('input-sticks-per-pack').value = settings.sticksPerPack;
-            document.getElementById('input-currency').value = settings.currency;
-            document.getElementById('input-day-start').value = settings.dayStartHour;
-        }
+            <script>
+                /**
+                 * Storage keys & Default State
+                 */
+                const STORAGE_KEY_SETTINGS = 'glo_tracker_settings_v1';
+                const STORAGE_KEY_ENTRIES = 'glo_tracker_entries_v1';
+                const STORAGE_KEY_ACHIEVEMENTS = 'glo_tracker_achievements_v1';
 
-        function saveSettingsFromUI() {
-            const price = parseFloat(document.getElementById('input-pack-price').value);
-            const sticks = parseInt(document.getElementById('input-sticks-per-pack').value, 10);
-            const currency = document.getElementById('input-currency').value;
-            const dayStart = parseInt(document.getElementById('input-day-start').value, 10);
+                const DEFAULT_SETTINGS = {
+                    packPrice: 1220,
+                    sticksPerPack: 20,
+                    goalAmount: 100000,
+                    currency: '₸',
+                    dayStartHour: 4
+                };
 
-            settings.packPrice = !isNaN(price) && price > 0 ? price : DEFAULT_SETTINGS.packPrice;
-            settings.sticksPerPack = !isNaN(sticks) && sticks > 0 ? sticks : DEFAULT_SETTINGS.sticksPerPack;
-            settings.currency = currency || DEFAULT_SETTINGS.currency;
-            settings.dayStartHour = !isNaN(dayStart) && dayStart >= 0 && dayStart <= 6 ? dayStart : DEFAULT_SETTINGS.dayStartHour;
+                const RANK_TIERS = [
+                    { name: 'Новичок', threshold: 0 },
+                    { name: 'Держу строй', threshold: 10000 },
+                    { name: 'Контроль', threshold: 30000 },
+                    { name: 'Кремень', threshold: 60000 },
+                    { name: 'Сотка взята', threshold: 100000 }
+                ];
 
-            saveData();
-            renderAll();
-            showToast('Настройки сохранены');
-        }
+                const ACHIEVEMENT_DEFS = [
+                    { id: 'first_saved', title: 'Первый шаг', desc: '1-й удержанный стик' },
+                    { id: 'saved_10', title: 'Десятка', desc: '10 стиков удержано' },
+                    { id: 'saved_100', title: 'Сотня стиков', desc: '100 стиков удержано' },
+                    { id: 'clean_day', title: 'День без лишних', desc: 'Сутки без нажатий «Лишняя»' },
+                    { id: 'streak_3', title: '3 дня в тонусе', desc: 'Серия 3 дня без лишних' },
+                    { id: 'streak_7', title: 'Железная неделя', desc: 'Серия 7 дней без лишних' },
+                    { id: 'forecast_100k', title: 'Темп на сотку', desc: 'Годовой прогноз ≥ 100 000' },
+                    { id: 'goal_reached', title: 'Цель покорена', desc: 'Накоплена вся цель' }
+                ];
 
-        /**
-         * Backup & Restore
-         */
-        function exportBackup() {
-            const payload = JSON.stringify({
-                app: 'Glo Tracker',
-                exportedAt: new Date().toISOString(),
-                settings: settings,
-                entries: entries
-            }, null, 2);
+                let settings = { ...DEFAULT_SETTINGS };
+                let entries = []; // { id: string, type: 'saved' | 'extra', ts: number }
+                let unlockedBadges = {}; // { [id]: timestamp }
+                let currentStatsPeriod = 'day';
+                let toastTimeout = null;
 
-            // Attempt clipboard copy first (compatible with iFrames via execCommand)
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = payload;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-            } catch (e) {
-                // ignore
-            }
-
-            // Trigger file download
-            try {
-                const blob = new Blob([payload], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                const dateTag = new Date().toISOString().slice(0, 10);
-                a.href = url;
-                a.download = `glo-tracker-backup-${dateTag}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showToast('Бэкап скачан и скопирован');
-            } catch (e) {
-                showToast('JSON скопирован в буфер');
-            }
-        }
-
-        function openImportModal() {
-            document.getElementById('import-textarea').value = '';
-            const modal = document.getElementById('import-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeImportModal() {
-            const modal = document.getElementById('import-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function handleImportFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('import-textarea').value = e.target.result;
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        function applyImportFromText() {
-            const raw = document.getElementById('import-textarea').value.trim();
-            if (!raw) {
-                showToast('Вставьте данные JSON');
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                if (parsed.settings && typeof parsed.settings === 'object') {
-                    settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+                /**
+                 * Initialize App
+                 */
+                function init() {
+                    loadData();
+                    populateSettingsUI();
+                    renderAll();
+                    // Update live "Чисто уже" timer every second
+                    setInterval(renderCleanTimer, 1000);
                 }
-                if (Array.isArray(parsed.entries)) {
-                    entries = parsed.entries.filter(item => item && (item.type === 'saved' || item.type === 'extra') && typeof item.ts === 'number');
+
+                function loadData() {
+                    try {
+                        const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                        if (rawSettings) {
+                            settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
+                        }
+                        const rawEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+                        if (rawEntries) {
+                            entries = JSON.parse(rawEntries);
+                            if (!Array.isArray(entries)) entries = [];
+                        }
+                        const rawBadges = localStorage.getItem(STORAGE_KEY_ACHIEVEMENTS);
+                        if (rawBadges) {
+                            unlockedBadges = JSON.parse(rawBadges) || {};
+                        }
+                    } catch (err) {
+                        console.error('Ошибка загрузки данных:', err);
+                        entries = [];
+                        unlockedBadges = {};
+                    }
                 }
-                saveData();
-                populateSettingsUI();
-                renderAll();
-                closeImportModal();
-                showToast('Данные восстановлены');
-            } catch (err) {
-                showToast('Ошибка: неверный JSON');
-            }
-        }
 
-        /**
-         * Reset Modal
-         */
-        function openResetModal() {
-            const modal = document.getElementById('reset-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
+                function saveData() {
+                    try {
+                        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+                        localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
+                        localStorage.setItem(STORAGE_KEY_ACHIEVEMENTS, JSON.stringify(unlockedBadges));
+                    } catch (err) {
+                        console.error('Ошибка сохранения данных:', err);
+                        showToast('Ошибка сохранения в памяти');
+                    }
+                }
 
-        function closeResetModal() {
-            const modal = document.getElementById('reset-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
+                /**
+                 * Helpers: Pricing & Formatting
+                 */
+                function getPricePerStick() {
+                    const price = parseFloat(settings.packPrice) || 0;
+                    const count = Math.max(1, parseInt(settings.sticksPerPack, 10) || 20);
+                    return price / count;
+                }
 
-        function confirmResetAll() {
-            entries = [];
-            settings = { ...DEFAULT_SETTINGS };
-            saveData();
-            populateSettingsUI();
-            renderAll();
-            closeResetModal();
-            showToast('Все данные сброшены');
-        }
+                function formatMoney(amount) {
+                    const rounded = Math.round(amount);
+                    const sign = rounded < 0 ? '−' : '';
+                    const formatted = Math.abs(rounded).toLocaleString('ru-RU');
+                    return `${sign}${formatted} ${settings.currency}`;
+                }
 
-        /**
-         * Toast Utility
-         */
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.remove('hidden');
-            toast.classList.remove('toast-enter');
-            void toast.offsetWidth; // trigger reflow
-            toast.classList.add('toast-enter');
+                function formatStickPrice(amount) {
+                    const isInt = Math.abs(amount - Math.round(amount)) < 0.01;
+                    const numStr = isInt ? Math.round(amount).toString() : amount.toFixed(1);
+                    return `${numStr} ${settings.currency}`;
+                }
 
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 1800);
-        }
+                function formatElapsedDuration(ms) {
+                    const totalSec = Math.max(0, Math.floor(ms / 1000));
+                    const days = Math.floor(totalSec / 86400);
+                    const hours = Math.floor((totalSec % 86400) / 3600);
+                    const minutes = Math.floor((totalSec % 3600) / 60);
 
-        // Start app
-        window.addEventListener('DOMContentLoaded', init);
-    </script>
-</body>
-</html>
+                    if (days > 0) {
+                        return `${days} д ${hours} ч ${minutes} мин`;
+                    }
+                    if (hours > 0) {
+                        return `${hours} ч ${minutes} мин`;
+                    }
+                    return `${minutes} мин`;
+                }
+
+                /**
+                 * Returns the "logical" date string YYYY-MM-DD shifted by dayStartHour
+                 */
+                function getLogicalDayKey(timestamp) {
+                    const shiftMs = (parseInt(settings.dayStartHour, 10) || 0) * 3600 * 1000;
+                    const shifted = new Date(timestamp - shiftMs);
+                    const y = shifted.getFullYear();
+                    const m = String(shifted.getMonth() + 1).padStart(2, '0');
+                    const d = String(shifted.getDate()).padStart(2, '0');
+                    return `${y}-${m}-${d}`;
+                }
+
+                function parseLogicalDayKey(key) {
+                    const [y, m, d] = key.split('-').map(Number);
+                    return new Date(y, (m || 1) - 1, d || 1);
+                }
+
+                function getTodayStartTimestamp() {
+                    const now = Date.now();
+                    const shiftHours = parseInt(settings.dayStartHour, 10) || 0;
+                    const d = new Date(now - shiftHours * 3600 * 1000);
+                    d.setHours(shiftHours, 0, 0, 0);
+                    return d.getTime();
+                }
+
+                /**
+                 * Streak & Gamification Calculations
+                 */
+                function calculateStreaks() {
+                    if (entries.length === 0) {
+                        return { currentStreak: 0, bestStreak: 0, hasCleanDay: false };
+                    }
+
+                    const sorted = [...entries].sort((a, b) => a.ts - b.ts);
+                    const extraDaySet = new Set();
+                    const allDaySet = new Set();
+
+                    sorted.forEach(e => {
+                        const key = getLogicalDayKey(e.ts);
+                        allDaySet.add(key);
+                        if (e.type === 'extra') {
+                            extraDaySet.add(key);
+                        }
+                    });
+
+                    const firstDate = parseLogicalDayKey(getLogicalDayKey(sorted[0].ts));
+                    const todayKey = getLogicalDayKey(Date.now());
+                    const todayDate = parseLogicalDayKey(todayKey);
+
+                    let currentStreak = 0;
+                    let bestStreak = 0;
+                    let runningStreak = 0;
+                    let hasCleanDay = false;
+
+                    const cursor = new Date(firstDate.getTime());
+                    while (cursor <= todayDate) {
+                        const y = cursor.getFullYear();
+                        const m = String(cursor.getMonth() + 1).padStart(2, '0');
+                        const d = String(cursor.getDate()).padStart(2, '0');
+                        const key = `${y}-${m}-${d}`;
+
+                        const isExtraDay = extraDaySet.has(key);
+                        if (!isExtraDay) {
+                            runningStreak++;
+                            if (runningStreak > bestStreak) {
+                                bestStreak = runningStreak;
+                            }
+                            // Count a completed day or active today without extra sticks as a clean day
+                            if (key !== todayKey || allDaySet.size > 0) {
+                                hasCleanDay = true;
+                            }
+                        } else {
+                            runningStreak = 0;
+                        }
+
+                        cursor.setDate(cursor.getDate() + 1);
+                    }
+
+                    currentStreak = runningStreak;
+                    return { currentStreak, bestStreak, hasCleanDay };
+                }
+
+                function calculateAnnualForecast(savedMoney) {
+                    if (entries.length === 0 || savedMoney <= 0) {
+                        return { money: 0, packs: 0 };
+                    }
+                    const sorted = [...entries].sort((a, b) => a.ts - b.ts);
+                    const elapsedMs = Math.max(Date.now() - sorted[0].ts, 6 * 3600 * 1000); // min 6 hours baseline
+                    const elapsedDays = elapsedMs / (24 * 3600 * 1000);
+                    const perDay = savedMoney / elapsedDays;
+                    const yearlyMoney = perDay * 365;
+                    const packPrice = Math.max(1, parseFloat(settings.packPrice) || 1220);
+                    const packs = Math.round(yearlyMoney / packPrice);
+                    return { money: yearlyMoney, packs };
+                }
+
+                function evaluateAchievements(statsSummary) {
+                    let newlyUnlocked = false;
+                    const now = Date.now();
+
+                    const checks = {
+                        first_saved: statsSummary.totalSavedCount >= 1,
+                        saved_10: statsSummary.totalSavedCount >= 10,
+                        saved_100: statsSummary.totalSavedCount >= 100,
+                        clean_day: statsSummary.hasCleanDay,
+                        streak_3: statsSummary.bestStreak >= 3,
+                        streak_7: statsSummary.bestStreak >= 7,
+                        forecast_100k: statsSummary.forecastMoney >= 100000,
+                        goal_reached: statsSummary.totalSavedMoney >= (parseFloat(settings.goalAmount) || 100000)
+                    };
+
+                    ACHIEVEMENT_DEFS.forEach(def => {
+                        if (checks[def.id] && !unlockedBadges[def.id]) {
+                            unlockedBadges[def.id] = now;
+                            newlyUnlocked = true;
+                        }
+                    });
+
+                    if (newlyUnlocked) {
+                        saveData();
+                    }
+                }
+
+                /**
+                 * Core Actions
+                 */
+                function logEvent(type) {
+                    const entry = {
+                        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                        type: type,
+                        ts: Date.now()
+                    };
+                    entries.push(entry);
+                    saveData();
+                    renderAll();
+
+                    // Subtle vibration feedback on supported devices
+                    if (navigator.vibrate) {
+                        navigator.vibrate(type === 'saved' ? 20 : [15, 30, 15]);
+                    }
+
+                    const p = formatStickPrice(getPricePerStick());
+                    if (type === 'saved') {
+                        showToast(`Устоял! +${p} в экономию`);
+                    } else {
+                        showToast(`Лишняя: −${p}`);
+                    }
+                }
+
+                function undoLastEvent() {
+                    if (entries.length === 0) return;
+                    const removed = entries.pop();
+                    saveData();
+                    renderAll();
+                    showToast(removed.type === 'saved' ? 'Отменено: Устоял' : 'Отменено: Лишняя');
+                }
+
+                function deleteEntryById(id) {
+                    entries = entries.filter(e => e.id !== id);
+                    saveData();
+                    renderAll();
+                    showToast('Запись удалена');
+                }
+
+                /**
+                 * Navigation
+                 */
+                function switchTab(tabName) {
+                    const tabs = ['home', 'stats', 'settings'];
+                    tabs.forEach(t => {
+                        const section = document.getElementById(`tab-${t}`);
+                        const navBtn = document.getElementById(`nav-${t}`);
+                        if (t === tabName) {
+                            section.classList.remove('hidden');
+                            section.classList.add('flex');
+                            navBtn.classList.add('text-emerald-400');
+                            navBtn.classList.remove('text-slate-500');
+                        } else {
+                            section.classList.add('hidden');
+                            section.classList.remove('flex');
+                            navBtn.classList.remove('text-emerald-400');
+                            navBtn.classList.add('text-slate-500');
+                        }
+                    });
+                    renderAll();
+                }
+
+                /**
+                 * Rendering
+                 */
+                function renderAll() {
+                    const stickPrice = getPricePerStick();
+                    let totalSavedCount = 0;
+                    entries.forEach(e => {
+                        if (e.type === 'saved') totalSavedCount++;
+                    });
+                    const totalSavedMoney = totalSavedCount * stickPrice;
+                    const streaks = calculateStreaks();
+                    const forecast = calculateAnnualForecast(totalSavedMoney);
+
+                    evaluateAchievements({
+                        totalSavedCount,
+                        totalSavedMoney,
+                        hasCleanDay: streaks.hasCleanDay,
+                        bestStreak: streaks.bestStreak,
+                        forecastMoney: forecast.money
+                    });
+
+                    renderHome(totalSavedMoney, forecast, stickPrice);
+                    renderCleanTimer();
+                    renderStats(stickPrice, streaks, forecast);
+                    const pricePreviewEl = document.getElementById('settings-price-preview');
+                    if (pricePreviewEl) {
+                        pricePreviewEl.textContent = formatStickPrice(stickPrice);
+                    }
+                }
+
+                function renderHome(totalSavedMoney, forecast, stickPrice) {
+                    const todayKey = getLogicalDayKey(Date.now());
+
+                    // Pretty date label
+                    const nowDate = new Date();
+                    const dateStr = nowDate.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+                    document.getElementById('today-date-label').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+                    document.getElementById('price-per-stick-pill').textContent = formatStickPrice(stickPrice);
+
+                    let savedCount = 0;
+                    let extraCount = 0;
+                    entries.forEach(e => {
+                        if (getLogicalDayKey(e.ts) === todayKey) {
+                            if (e.type === 'saved') savedCount++;
+                            if (e.type === 'extra') extraCount++;
+                        }
+                    });
+
+                    const savedMoney = savedCount * stickPrice;
+                    const extraMoney = extraCount * stickPrice;
+                    const netMoney = savedMoney - extraMoney;
+
+                    document.getElementById('btn-saved-count').textContent = savedCount;
+                    document.getElementById('btn-extra-count').textContent = extraCount;
+                    document.getElementById('today-saved-count-sub').textContent = `${savedCount} шт`;
+                    document.getElementById('today-extra-count-sub').textContent = `${extraCount} шт`;
+                    document.getElementById('today-saved-money').textContent = formatMoney(savedMoney);
+                    document.getElementById('today-extra-money').textContent = formatMoney(extraMoney);
+
+                    const netEl = document.getElementById('today-net-balance');
+                    netEl.textContent = (netMoney > 0 ? '+' : '') + formatMoney(netMoney);
+                    netEl.className = 'text-lg font-bold tabular-nums ' + (netMoney > 0 ? 'text-emerald-400' : netMoney < 0 ? 'text-rose-400' : 'text-slate-200');
+
+                    // Goal & Rank card
+                    const goalAmount = Math.max(1, parseFloat(settings.goalAmount) || 100000);
+                    const pct = Math.min(100, Math.round((totalSavedMoney / goalAmount) * 100));
+
+                    let currentRank = RANK_TIERS[0];
+                    let nextRank = null;
+                    for (let i = 0; i < RANK_TIERS.length; i++) {
+                        if (totalSavedMoney >= RANK_TIERS[i].threshold) {
+                            currentRank = RANK_TIERS[i];
+                            nextRank = RANK_TIERS[i + 1] || null;
+                        }
+                    }
+
+                    document.getElementById('home-rank-title').textContent = currentRank.name;
+                    document.getElementById('home-goal-target').textContent = formatMoney(goalAmount);
+                    document.getElementById('home-goal-current').textContent = `Накоплено: ${formatMoney(totalSavedMoney)}`;
+                    document.getElementById('home-goal-pct').textContent = `${pct}%`;
+                    document.getElementById('home-goal-bar').style.width = `${pct}%`;
+
+                    const stepHintEl = document.getElementById('home-next-step-hint');
+                    if (totalSavedMoney >= goalAmount) {
+                        stepHintEl.textContent = 'Цель достигнута! Можно поднять планку в настройках.';
+                    } else if (nextRank) {
+                        const diff = Math.max(0, nextRank.threshold - totalSavedMoney);
+                        stepHintEl.textContent = `До уровня «${nextRank.name}»: ${formatMoney(diff)}`;
+                    } else {
+                        const diff = Math.max(0, goalAmount - totalSavedMoney);
+                        stepHintEl.textContent = `До цели осталось: ${formatMoney(diff)}`;
+                    }
+
+                    document.getElementById('home-yearly-forecast').textContent =
+                        `${formatMoney(forecast.money)} (${forecast.packs.toLocaleString('ru-RU')} пачек)`;
+
+                    // Undo button state
+                    const undoBtn = document.getElementById('btn-undo');
+                    undoBtn.disabled = entries.length === 0;
+                }
+
+                function setStatsPeriod(period) {
+                    currentStatsPeriod = period;
+                    renderStats(getPricePerStick(), calculateStreaks(), calculateAnnualForecast(
+                        entries.filter(e => e.type === 'saved').length * getPricePerStick()
+                    ));
+                }
+
+                function renderStats(stickPrice, streaks, forecast) {
+                    // Update switcher buttons
+                    document.querySelectorAll('.period-btn').forEach(btn => {
+                        if (btn.dataset.period === currentStatsPeriod) {
+                            btn.className = 'period-btn py-2 rounded-xl text-xs font-semibold transition-colors bg-slate-700 text-white shadow-sm';
+                        } else {
+                            btn.className = 'period-btn py-2 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200';
+                        }
+                    });
+
+                    // Streaks
+                    document.getElementById('stat-current-streak').textContent = `${streaks.currentStreak} дн.`;
+                    document.getElementById('stat-best-streak').textContent = `${streaks.bestStreak} дн.`;
+
+                    const now = Date.now();
+                    const todayKey = getLogicalDayKey(now);
+                    let cutoff = 0;
+                    let periodLabel = 'За сегодня';
+
+                    if (currentStatsPeriod === 'day') {
+                        cutoff = getTodayStartTimestamp();
+                        periodLabel = 'За сегодня';
+                    } else if (currentStatsPeriod === 'week') {
+                        cutoff = now - 7 * 24 * 3600 * 1000;
+                        periodLabel = 'За последние 7 дней';
+                    } else if (currentStatsPeriod === 'month') {
+                        cutoff = now - 30 * 24 * 3600 * 1000;
+                        periodLabel = 'За последние 30 дней';
+                    } else if (currentStatsPeriod === 'year') {
+                        cutoff = now - 365 * 24 * 3600 * 1000;
+                        periodLabel = 'За последние 365 дней';
+                    }
+
+                    const filtered = entries.filter(e => {
+                        if (currentStatsPeriod === 'day') {
+                            return getLogicalDayKey(e.ts) === todayKey;
+                        }
+                        return e.ts >= cutoff;
+                    });
+
+                    let savedCount = 0;
+                    let extraCount = 0;
+                    filtered.forEach(e => {
+                        if (e.type === 'saved') savedCount++;
+                        else if (e.type === 'extra') extraCount++;
+                    });
+
+                    const savedMoney = savedCount * stickPrice;
+                    const extraMoney = extraCount * stickPrice;
+                    const netMoney = savedMoney - extraMoney;
+
+                    document.getElementById('stat-period-label').textContent = periodLabel;
+                    document.getElementById('stat-saved-money').textContent = formatMoney(savedMoney);
+                    document.getElementById('stat-saved-count').textContent = `${savedCount} шт`;
+                    document.getElementById('stat-extra-money').textContent = formatMoney(extraMoney);
+                    document.getElementById('stat-extra-count').textContent = `${extraCount} шт`;
+
+                    document.getElementById('stat-yearly-forecast').textContent =
+                        `${formatMoney(forecast.money)} (${forecast.packs.toLocaleString('ru-RU')} пачек)`;
+
+                    const netEl = document.getElementById('stat-net-money');
+                    netEl.textContent = (netMoney > 0 ? '+' : '') + formatMoney(netMoney);
+                    netEl.className = 'text-2xl font-extrabold tabular-nums ' + (netMoney > 0 ? 'text-emerald-400' : netMoney < 0 ? 'text-rose-400' : 'text-slate-200');
+
+                    // Comparison Bar
+                    const total = savedCount + extraCount;
+                    const emptyHint = document.getElementById('bar-empty-hint');
+                    if (total === 0) {
+                        document.getElementById('bar-saved-pct').textContent = '0%';
+                        document.getElementById('bar-extra-pct').textContent = '0%';
+                        document.getElementById('bar-saved-fill').style.width = '0%';
+                        document.getElementById('bar-extra-fill').style.width = '0%';
+                        emptyHint.classList.remove('hidden');
+                    } else {
+                        const savedPct = Math.round((savedCount / total) * 100);
+                        const extraPct = 100 - savedPct;
+                        document.getElementById('bar-saved-pct').textContent = `${savedPct}%`;
+                        document.getElementById('bar-extra-pct').textContent = `${extraPct}%`;
+                        document.getElementById('bar-saved-fill').style.width = `${savedPct}%`;
+                        document.getElementById('bar-extra-fill').style.width = `${extraPct}%`;
+                        emptyHint.classList.add('hidden');
+                    }
+
+                    // Time of day breakdown (Утро 06-11, День 12-17, Вечер 18-23, Ночь 00-05)
+                    renderTimeOfDayBreakdown(filtered);
+
+                    // Achievements grid
+                    renderAchievementsGrid();
+
+                    // Recent logs (last 10 entries overall)
+                    const recentList = document.getElementById('recent-logs-list');
+                    const recent = [...entries].sort((a, b) => b.ts - a.ts).slice(0, 10);
+
+                    if (recent.length === 0) {
+                        recentList.innerHTML = `<div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 text-center text-xs text-slate-500">История пуста</div>`;
+                        return;
+                    }
+
+                    recentList.innerHTML = recent.map(item => {
+                        const d = new Date(item.ts);
+                        const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                        const dayStr = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+                        const isSaved = item.type === 'saved';
+                        const badgeClass = isSaved
+                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20'
+                            : 'bg-rose-500/15 text-rose-400 border-rose-500/20';
+                        const label = isSaved ? 'Устоял' : 'Лишняя';
+
+                        return `
+                            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border ${badgeClass}">${label}</span>
+                                    <div class="text-xs text-slate-400">${dayStr}, ${timeStr}</div>
+                                </div>
+                                <button onclick="deleteEntryById('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 transition-colors" title="Удалить">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                function renderTimeOfDayBreakdown(periodEntries) {
+                    const container = document.getElementById('time-of-day-breakdown');
+                    if (!container) return;
+
+                    const buckets = [
+                        { key: 'morning', label: 'Утро', range: '06–11', extra: 0, saved: 0 },
+                        { key: 'day', label: 'День', range: '12–17', extra: 0, saved: 0 },
+                        { key: 'evening', label: 'Вечер', range: '18–23', extra: 0, saved: 0 },
+                        { key: 'night', label: 'Ночь', range: '00–05', extra: 0, saved: 0 }
+                    ];
+
+                    periodEntries.forEach(item => {
+                        const hour = new Date(item.ts).getHours();
+                        let bucket;
+                        if (hour >= 6 && hour <= 11) bucket = buckets[0];
+                        else if (hour >= 12 && hour <= 17) bucket = buckets[1];
+                        else if (hour >= 18 && hour <= 23) bucket = buckets[2];
+                        else bucket = buckets[3];
+
+                        if (item.type === 'extra') bucket.extra++;
+                        else if (item.type === 'saved') bucket.saved++;
+                    });
+
+                    const maxExtra = Math.max(1, ...buckets.map(b => b.extra));
+
+                    container.innerHTML = buckets.map(b => {
+                        const widthPct = b.extra > 0 ? Math.max(8, Math.round((b.extra / maxExtra) * 100)) : 0;
+                        return `
+                            <div class="flex flex-col gap-1">
+                                <div class="flex items-center justify-between text-xs">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-medium text-slate-200">${b.label}</span>
+                                        <span class="text-[11px] text-slate-500">${b.range}</span>
+                                    </div>
+                                    <div class="tabular-nums text-[11px]">
+                                        <span class="text-rose-400 font-semibold">${b.extra} лишн.</span>
+                                        <span class="text-slate-600 mx-1">/</span>
+                                        <span class="text-emerald-400 font-medium">${b.saved} уст.</span>
+                                    </div>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                                    <div class="h-full bg-rose-500/85 rounded-full transition-all duration-300" style="width: ${widthPct}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                function renderAchievementsGrid() {
+                    const grid = document.getElementById('achievements-grid');
+                    const counter = document.getElementById('achievements-counter');
+                    if (!grid || !counter) return;
+
+                    const unlockedCount = ACHIEVEMENT_DEFS.filter(d => Boolean(unlockedBadges[d.id])).length;
+                    counter.textContent = `${unlockedCount} / ${ACHIEVEMENT_DEFS.length}`;
+
+                    grid.innerHTML = ACHIEVEMENT_DEFS.map(def => {
+                        const unlockedTs = unlockedBadges[def.id];
+                        const isUnlocked = Boolean(unlockedTs);
+                        const dateLabel = isUnlocked
+                            ? new Date(unlockedTs).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+                            : 'Закрыто';
+
+                        const cardClass = isUnlocked
+                            ? 'bg-slate-800/90 border-amber-500/35 text-white'
+                            : 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-75';
+
+                        const badgePill = isUnlocked
+                            ? `<span class="text-[10px] font-semibold text-amber-400">${dateLabel}</span>`
+                            : `<span class="text-[10px] font-medium text-slate-600">${dateLabel}</span>`;
+
+                        return `
+                            <div class="rounded-2xl border p-3 flex flex-col justify-between gap-1.5 ${cardClass}">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-xs font-bold leading-snug ${isUnlocked ? 'text-white' : 'text-slate-400'}">${def.title}</span>
+                                    ${isUnlocked ? '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>' : '<span class="w-2 h-2 rounded-full bg-slate-700 shrink-0"></span>'}
+                                </div>
+                                <div class="text-[11px] leading-tight ${isUnlocked ? 'text-slate-300' : 'text-slate-500'}">${def.desc}</div>
+                                <div class="pt-0.5">${badgePill}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                /**
+                 * Settings Handlers
+                 */
+                function populateSettingsUI() {
+                    document.getElementById('input-pack-price').value = settings.packPrice;
+                    document.getElementById('input-sticks-per-pack').value = settings.sticksPerPack;
+                    document.getElementById('input-goal-amount').value = settings.goalAmount;
+                    document.getElementById('input-currency').value = settings.currency;
+                    document.getElementById('input-day-start').value = settings.dayStartHour;
+                }
+
+                function saveSettingsFromUI() {
+                    const price = parseFloat(document.getElementById('input-pack-price').value);
+                    const sticks = parseInt(document.getElementById('input-sticks-per-pack').value, 10);
+                    const goal = parseFloat(document.getElementById('input-goal-amount').value);
+                    const currency = document.getElementById('input-currency').value;
+                    const dayStart = parseInt(document.getElementById('input-day-start').value, 10);
+
+                    settings.packPrice = !isNaN(price) && price > 0 ? price : DEFAULT_SETTINGS.packPrice;
+                    settings.sticksPerPack = !isNaN(sticks) && sticks > 0 ? sticks : DEFAULT_SETTINGS.sticksPerPack;
+                    settings.goalAmount = !isNaN(goal) && goal > 0 ? goal : DEFAULT_SETTINGS.goalAmount;
+                    settings.currency = currency || DEFAULT_SETTINGS.currency;
+                    settings.dayStartHour = !isNaN(dayStart) && dayStart >= 0 && dayStart <= 6 ? dayStart : DEFAULT_SETTINGS.dayStartHour;
+
+                    saveData();
+                    renderAll();
+                    showToast('Настройки сохранены');
+                }
+
+                /**
+                 * Backup & Restore
+                 */
+                function exportBackup() {
+                    const payload = JSON.stringify({
+                        app: 'Glo Tracker',
+                        exportedAt: new Date().toISOString(),
+                        settings: settings,
+                        entries: entries,
+                        achievements: unlockedBadges
+                    }, null, 2);
+
+                    // Attempt clipboard copy first (compatible with iFrames via execCommand)
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = payload;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                    } catch (e) {
+                        // ignore
+                    }
+
+                    // Trigger file download
+                    try {
+                        const blob = new Blob([payload], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        const dateTag = new Date().toISOString().slice(0, 10);
+                        a.href = url;
+                        a.download = `glo-tracker-backup-${dateTag}.json`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        showToast('Бэкап скачан и скопирован');
+                    } catch (e) {
+                        showToast('JSON скопирован в буфер');
+                    }
+                }
+
+                function openImportModal() {
+                    document.getElementById('import-textarea').value = '';
+                    const modal = document.getElementById('import-modal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+
+                function closeImportModal() {
+                    const modal = document.getElementById('import-modal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+
+                function handleImportFile(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('import-textarea').value = e.target.result;
+                    };
+                    reader.readAsText(file);
+                    event.target.value = '';
+                }
+
+                function applyImportFromText() {
+                    const raw = document.getElementById('import-textarea').value.trim();
+                    if (!raw) {
+                        showToast('Вставьте данные JSON');
+                        return;
+                    }
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (parsed.settings && typeof parsed.settings === 'object') {
+                            settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+                        }
+                        if (Array.isArray(parsed.entries)) {
+                            entries = parsed.entries.filter(item => item && (item.type === 'saved' || item.type === 'extra') && typeof item.ts === 'number');
+                        }
+                        if (parsed.achievements && typeof parsed.achievements === 'object') {
+                            unlockedBadges = parsed.achievements;
+                        }
+                        saveData();
+                        populateSettingsUI();
+                        renderAll();
+                        closeImportModal();
+                        showToast('Данные восстановлены');
+                    } catch (err) {
+                        showToast('Ошибка: неверный JSON');
+                    }
+                }
+
+                /**
+                 * Reset Modal
+                 */
+                function openResetModal() {
+                    const modal = document.getElementById('reset-modal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+
+                function closeResetModal() {
+                    const modal = document.getElementById('reset-modal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+
+                function confirmResetAll() {
+                    entries = [];
+                    unlockedBadges = {};
+                    settings = { ...DEFAULT_SETTINGS };
+                    saveData();
+                    populateSettingsUI();
+                    renderAll();
+                    closeResetModal();
+                    showToast('Все данные сброшены');
+                }
+
+                /**
+                 * Toast Utility
+                 */
+                function showToast(message) {
+                    const toast = document.getElementById('toast');
+                    toast.textContent = message;
+                    toast.classList.remove('hidden');
+                    toast.classList.remove('toast-enter');
+                    void toast.offsetWidth; // trigger reflow
+                    toast.classList.add('toast-enter');
+
+                    if (toastTimeout) clearTimeout(toastTimeout);
+                    toastTimeout = setTimeout(() => {
+                        toast.classList.add('hidden');
+                    }, 1800);
+                }
+
+                // Start app
+                window.addEventListener('DOMContentLoaded', init);
+            </script>
+        </body>
+        </html>
