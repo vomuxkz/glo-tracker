@@ -92,6 +92,7 @@
             try {
                 if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
                 const firebaseConfig = JSON.parse(__firebase_config);
+                if (!firebaseConfig || !firebaseConfig.apiKey) return;
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
@@ -124,26 +125,98 @@
         }
 
         async function hashPassword(login, password) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(`${login.toLowerCase()}::${password}`);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+            if (window.crypto && window.crypto.subtle) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(`${login.toLowerCase()}::${password}`);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h = 2166136261;
+            const raw = `${login.toLowerCase()}::${password}`;
+            for (let i = 0; i < raw.length; i++) {
+                h ^= raw.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(16);
+        }
+
+        function readLocalAccounts() {
+            try {
+                const raw = localStorage.getItem('glo_tracker_local_accounts_v1');
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function writeLocalAccounts(map) {
+            try {
+                localStorage.setItem('glo_tracker_local_accounts_v1', JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function readLocalLeaderboard() {
+            try {
+                const raw = localStorage.getItem('glo_tracker_local_leaderboard_v1');
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeLocalLeaderboard(list) {
+            try {
+                localStorage.setItem('glo_tracker_local_leaderboard_v1', JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function readLocalFeed() {
+            try {
+                const raw = localStorage.getItem('glo_tracker_local_feed_v1');
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeLocalFeed(list) {
+            try {
+                localStorage.setItem('glo_tracker_local_feed_v1', JSON.stringify(list));
+            } catch (e) {}
         }
 
         window.CloudAuth = {
             isReady: () => cloudReady,
             async registerUser(login, password, initialPayload) {
                 await initCloudBackend();
-                if (!cloudReady) throw new Error('Облако недоступно');
-                const key = encodeURIComponent(login.trim().toLowerCase());
+                const cleanLogin = login.trim();
+                const key = encodeURIComponent(cleanLogin.toLowerCase());
+                const passHash = await hashPassword(cleanLogin, password);
+
+                if (!cloudReady) {
+                    const accounts = readLocalAccounts();
+                    if (accounts[key]) {
+                        throw new Error('Такой логин уже занят');
+                    }
+                    const isFirst = Object.keys(accounts).length === 0;
+                    accounts[key] = {
+                        login: cleanLogin,
+                        passHash,
+                        role: isFirst ? 'admin' : 'user',
+                        updatedAt: Date.now(),
+                        data: initialPayload
+                    };
+                    writeLocalAccounts(accounts);
+                    return { login: cleanLogin, role: accounts[key].role, data: initialPayload };
+                }
+
                 const ref = getProfileDocRef(key);
                 const snap = await getDoc(ref);
                 if (snap.exists()) {
                     throw new Error('Такой логин уже занят');
                 }
-                const passHash = await hashPassword(login.trim(), password);
                 const record = {
-                    login: login.trim(),
+                    login: cleanLogin,
                     passHash,
                     role: 'user',
                     updatedAt: Date.now(),
@@ -157,19 +230,32 @@
                     }
                 }
                 await setDoc(ref, record);
-                return { login: login.trim(), role: record.role, data: initialPayload };
+                return { login: cleanLogin, role: record.role, data: initialPayload };
             },
             async loginUser(login, password) {
                 await initCloudBackend();
-                if (!cloudReady) throw new Error('Облако недоступно');
-                const key = encodeURIComponent(login.trim().toLowerCase());
+                const cleanLogin = login.trim();
+                const key = encodeURIComponent(cleanLogin.toLowerCase());
+                const passHash = await hashPassword(cleanLogin, password);
+
+                if (!cloudReady) {
+                    const accounts = readLocalAccounts();
+                    const record = accounts[key];
+                    if (!record) {
+                        throw new Error('Пользователь не найден');
+                    }
+                    if (record.passHash !== passHash) {
+                        throw new Error('Неверный пароль');
+                    }
+                    return { login: record.login || cleanLogin, role: record.role || 'user', data: record.data || {} };
+                }
+
                 const ref = getProfileDocRef(key);
                 const snap = await getDoc(ref);
                 if (!snap.exists()) {
                     throw new Error('Пользователь не найден');
                 }
                 const record = snap.data();
-                const passHash = await hashPassword(login.trim(), password);
                 if (record.passHash !== passHash) {
                     throw new Error('Неверный пароль');
                 }
@@ -184,20 +270,55 @@
                         }
                     }
                 }
-                return { login: record.login || login.trim(), role, data: record.data || {} };
+                return { login: record.login || cleanLogin, role, data: record.data || {} };
             },
             async syncUserData(login, payload, summary = null) {
-                if (!cloudReady || !login) return;
+                if (!login) return;
+                const cleanLogin = login.trim();
+                const key = encodeURIComponent(cleanLogin.toLowerCase());
+                const role = window.getActiveUserRole ? window.getActiveUserRole() : 'user';
+
+                if (!cloudReady) {
+                    const accounts = readLocalAccounts();
+                    const existing = accounts[key] || { login: cleanLogin, role };
+                    accounts[key] = {
+                        ...existing,
+                        login: cleanLogin,
+                        role: existing.role || role,
+                        updatedAt: Date.now(),
+                        data: payload
+                    };
+                    writeLocalAccounts(accounts);
+
+                    if (summary) {
+                        const lb = readLocalLeaderboard();
+                        const idx = lb.findIndex(item => item.id === key);
+                        const row = {
+                            id: key,
+                            login: cleanLogin,
+                            role: accounts[key].role,
+                            savedCount: summary.savedCount || 0,
+                            savedMoney: Math.round(summary.savedMoney || 0),
+                            currentStreak: summary.currentStreak || 0,
+                            currency: summary.currency || '₸',
+                            updatedAt: Date.now()
+                        };
+                        if (idx >= 0) lb[idx] = row;
+                        else lb.push(row);
+                        writeLocalLeaderboard(lb);
+                    }
+                    return;
+                }
+
                 try {
-                    const key = encodeURIComponent(login.trim().toLowerCase());
                     const ref = getProfileDocRef(key);
                     const snap = await getDoc(ref);
                     const existing = snap.exists() ? snap.data() : {};
-                    const role = existing.role || (window.getActiveUserRole ? window.getActiveUserRole() : 'user');
+                    const resolvedRole = existing.role || role;
                     await setDoc(ref, {
                         ...existing,
-                        login: login.trim(),
-                        role,
+                        login: cleanLogin,
+                        role: resolvedRole,
                         updatedAt: Date.now(),
                         data: payload
                     });
@@ -206,8 +327,8 @@
                         const lbCol = getPublicLeaderboardColRef();
                         if (lbCol) {
                             await setDoc(doc(lbCol, key), {
-                                login: login.trim(),
-                                role,
+                                login: cleanLogin,
+                                role: resolvedRole,
                                 savedCount: summary.savedCount || 0,
                                 savedMoney: Math.round(summary.savedMoney || 0),
                                 currentStreak: summary.currentStreak || 0,
@@ -222,9 +343,25 @@
             },
             async setMemberRole(targetLogin, newRole) {
                 await initCloudBackend();
-                if (!cloudReady || !targetLogin) return false;
+                if (!targetLogin) return false;
                 const safeRole = newRole === 'admin' ? 'admin' : 'user';
                 const key = encodeURIComponent(targetLogin.trim().toLowerCase());
+
+                if (!cloudReady) {
+                    const accounts = readLocalAccounts();
+                    if (accounts[key]) {
+                        accounts[key].role = safeRole;
+                        writeLocalAccounts(accounts);
+                    }
+                    const lb = readLocalLeaderboard().map(item =>
+                        item.id === key || (item.login && item.login.toLowerCase() === targetLogin.trim().toLowerCase())
+                            ? { ...item, role: safeRole }
+                            : item
+                    );
+                    writeLocalLeaderboard(lb);
+                    return true;
+                }
+
                 const ref = getProfileDocRef(key);
                 if (ref) {
                     const snap = await getDoc(ref);
@@ -245,6 +382,9 @@
             },
             async fetchLeaderboard() {
                 await initCloudBackend();
+                if (!cloudReady) {
+                    return readLocalLeaderboard().sort((a, b) => (b.savedCount || 0) - (a.savedCount || 0));
+                }
                 const lbCol = getPublicLeaderboardColRef();
                 if (!lbCol) return [];
                 const snap = await getDocs(lbCol);
@@ -254,8 +394,6 @@
             },
             async postFeedItem(item) {
                 await initCloudBackend();
-                const feedCol = getPublicFeedColRef();
-                if (!feedCol) return null;
                 const docId = item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
                 const payload = {
                     id: docId,
@@ -264,11 +402,24 @@
                     text: item.text,
                     ts: item.ts || Date.now()
                 };
+
+                if (!cloudReady) {
+                    const list = readLocalFeed();
+                    const next = [payload, ...list.filter(x => x.id !== docId)].slice(0, 40);
+                    writeLocalFeed(next);
+                    return payload;
+                }
+
+                const feedCol = getPublicFeedColRef();
+                if (!feedCol) return null;
                 await setDoc(doc(feedCol, docId), payload);
                 return payload;
             },
             async fetchFeedItems() {
                 await initCloudBackend();
+                if (!cloudReady) {
+                    return readLocalFeed().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                }
                 const feedCol = getPublicFeedColRef();
                 if (!feedCol) return [];
                 const snap = await getDocs(feedCol);
@@ -278,8 +429,14 @@
             },
             async deleteFeedItem(id) {
                 await initCloudBackend();
+                if (!id) return;
+                if (!cloudReady) {
+                    const next = readLocalFeed().filter(x => x.id !== id);
+                    writeLocalFeed(next);
+                    return;
+                }
                 const feedCol = getPublicFeedColRef();
-                if (!feedCol || !id) return;
+                if (!feedCol) return;
                 await deleteDoc(doc(feedCol, id));
             }
         };
@@ -1666,17 +1823,6 @@
 
         function escapeAttr(str) {
             return String(str).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
-        }
-
-            const p = formatStickPrice(getPricePerStick());
-            if (type === 'saved') {
-                currentSavedTipIndex = Math.floor(Math.random() * SAVED_INTERACTIVE_TIPS.length);
-                showSavedInteractiveBanner();
-                showToast(`Устоял! +${p} в экономию`);
-            } else {
-                dismissSavedBanner();
-                showToast(`Лишняя: −${p}`);
-            }
         }
 
         function undoLastEvent() {
