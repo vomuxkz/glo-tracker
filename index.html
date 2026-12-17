@@ -10,14 +10,11 @@
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23090d16'/%3E%3C/linearGradient%3E%3ClinearGradient id='em' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='90' r='54' fill='url(%23em)' fill-opacity='0.18' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M64 92l18 18 34-36' fill='none' stroke='%2334d399' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23090d16'/%3E%3C/linearGradient%3E%3ClinearGradient id='em' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='90' r='54' fill='url(%23em)' fill-opacity='0.18' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M64 92l18 18 34-36' fill='none' stroke='%2334d399' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <title>Glo Tracker</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Native iOS feel & Safe Area Support */
         * {
             -webkit-tap-highlight-color: transparent;
             user-select: none;
@@ -42,8 +39,6 @@
         .pb-tabbar {
             padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
         }
-
-        /* Haptic-like button press animation */
         .pressable {
             transition: transform 0.12s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.12s ease;
         }
@@ -51,8 +46,6 @@
             transform: scale(0.96);
             filter: brightness(1.08);
         }
-
-        /* Smooth fade-in for tabs */
         .tab-pane {
             animation: fadeIn 0.2s ease-out;
         }
@@ -60,8 +53,6 @@
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
-
-        /* Toast animation */
         .toast-enter {
             animation: toastSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
@@ -69,8 +60,6 @@
             from { opacity: 0; transform: translate(-50%, -16px); }
             to { opacity: 1; transform: translate(-50%, 0); }
         }
-
-        /* Subtle glassmorphism for tab bar */
         .glass-bar {
             background: rgba(15, 23, 42, 0.85);
             backdrop-filter: blur(20px);
@@ -82,36 +71,65 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const DEFAULT_PUBLIC_FIREBASE_CONFIG = null;
+        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'glo-tracker-shared-v1';
         let db = null;
         let auth = null;
         let currentUid = null;
         let cloudReady = false;
+        let cloudInitPromise = null;
 
         async function initCloudBackend() {
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-                const firebaseConfig = JSON.parse(__firebase_config);
-                if (!firebaseConfig || !firebaseConfig.apiKey) return;
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+            if (cloudReady && db) return true;
+            if (cloudInitPromise) return cloudInitPromise;
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
+            cloudInitPromise = (async () => {
+                try {
+                    let rawConfig = typeof __firebase_config !== 'undefined' && __firebase_config ? __firebase_config : null;
+                    if (!rawConfig) {
+                        try {
+                            rawConfig = localStorage.getItem('glo_tracker_custom_firebase_config_v1');
+                        } catch (e) {}
+                    }
+                    let firebaseConfig = null;
+                    if (rawConfig) {
+                        firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+                    } else if (DEFAULT_PUBLIC_FIREBASE_CONFIG && DEFAULT_PUBLIC_FIREBASE_CONFIG.apiKey) {
+                        firebaseConfig = DEFAULT_PUBLIC_FIREBASE_CONFIG;
+                    }
+
+                    if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+                        cloudReady = false;
+                        return false;
+                    }
+
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUid = auth.currentUser?.uid || null;
+                    cloudReady = Boolean(currentUid && db);
+                    return cloudReady;
+                } catch (err) {
+                    console.error('Cloud init error:', err);
+                    cloudReady = false;
+                    return false;
+                } finally {
+                    cloudInitPromise = null;
                 }
-                currentUid = auth.currentUser?.uid || null;
-                cloudReady = Boolean(currentUid);
-            } catch (err) {
-                console.error('Cloud init error:', err);
-            }
+            })();
+
+            return cloudInitPromise;
         }
 
         function getProfileDocRef(loginKey) {
             if (!db || !currentUid || !loginKey) return null;
-            return doc(db, 'artifacts', appId, 'users', currentUid, 'glo_profiles', loginKey);
+            return doc(db, 'artifacts', appId, 'public', 'data', 'glo_user_profiles', loginKey);
         }
 
         function getPublicLeaderboardColRef() {
@@ -143,50 +161,87 @@
         function readLocalAccounts() {
             try {
                 const raw = localStorage.getItem('glo_tracker_local_accounts_v1');
-                return raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                return {};
-            }
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return readWindowMirror('accounts', {});
         }
 
         function writeLocalAccounts(map) {
             try {
                 localStorage.setItem('glo_tracker_local_accounts_v1', JSON.stringify(map));
             } catch (e) {}
+            writeWindowMirror('accounts', map);
         }
 
         function readLocalLeaderboard() {
             try {
                 const raw = localStorage.getItem('glo_tracker_local_leaderboard_v1');
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                return [];
-            }
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return readWindowMirror('leaderboard', []);
         }
 
         function writeLocalLeaderboard(list) {
             try {
                 localStorage.setItem('glo_tracker_local_leaderboard_v1', JSON.stringify(list));
             } catch (e) {}
+            writeWindowMirror('leaderboard', list);
         }
 
         function readLocalFeed() {
             try {
                 const raw = localStorage.getItem('glo_tracker_local_feed_v1');
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                return [];
-            }
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return readWindowMirror('feed', []);
         }
 
         function writeLocalFeed(list) {
             try {
                 localStorage.setItem('glo_tracker_local_feed_v1', JSON.stringify(list));
             } catch (e) {}
+            writeWindowMirror('feed', list);
+        }
+
+        function readWindowMirror(bucket, fallback) {
+            try {
+                if (!window.name || !window.name.startsWith('GLO_MIRROR:')) return fallback;
+                const parsed = JSON.parse(window.name.slice('GLO_MIRROR:'.length));
+                return parsed && bucket in parsed ? parsed[bucket] : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function writeWindowMirror(bucket, value) {
+            try {
+                let current = {};
+                if (window.name && window.name.startsWith('GLO_MIRROR:')) {
+                    current = JSON.parse(window.name.slice('GLO_MIRROR:'.length)) || {};
+                }
+                current[bucket] = value;
+                const serialized = 'GLO_MIRROR:' + JSON.stringify(current);
+                if (serialized.length < 1800000) {
+                    window.name = serialized;
+                }
+            } catch (e) {}
         }
 
         window.CloudAuth = {
             isReady: () => cloudReady,
+            async setCustomConfig(configObjOrJson) {
+                try {
+                    const parsed = typeof configObjOrJson === 'string' ? JSON.parse(configObjOrJson) : configObjOrJson;
+                    if (!parsed || !parsed.apiKey || !parsed.projectId) {
+                        throw new Error('Укажите apiKey и projectId');
+                    }
+                    localStorage.setItem('glo_tracker_custom_firebase_config_v1', JSON.stringify(parsed));
+                    cloudReady = false;
+                    return await initCloudBackend();
+                } catch (e) {
+                    throw new Error('Некорректный JSON конфига базы данных');
+                }
+            },
             async registerUser(login, password, initialPayload) {
                 await initCloudBackend();
                 const cleanLogin = login.trim();
@@ -274,6 +329,7 @@
             },
             async syncUserData(login, payload, summary = null) {
                 if (!login) return;
+                await initCloudBackend();
                 const cleanLogin = login.trim();
                 const key = encodeURIComponent(cleanLogin.toLowerCase());
                 const role = window.getActiveUserRole ? window.getActiveUserRole() : 'user';
@@ -398,7 +454,7 @@
                 const payload = {
                     id: docId,
                     author: item.author,
-                    kind: item.kind, // 'event' | 'message'
+                    kind: item.kind,
                     text: item.text,
                     ts: item.ts || Date.now()
                 };
@@ -446,12 +502,10 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container -->
     <div id="toast" class="fixed top-safe left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-800/95 border border-slate-700/80 text-sm font-medium text-white shadow-xl backdrop-blur-md whitespace-nowrap">
         Сохранено
     </div>
 
-    <!-- Auth Gate Modal / Screen (Login + Password for Multi-User Access) -->
     <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#090d16]/95 backdrop-blur-md p-4">
         <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
             <div>
@@ -484,12 +538,10 @@
         </div>
     </div>
 
-    <!-- Main Scrollable Content Area -->
     <main class="flex-1 w-full max-w-md mx-auto px-4 pt-safe pb-tabbar">
 
-        <!-- ==================== TAB 1: ГЛАВНАЯ ==================== -->
+        <!-- TAB 1: ГЛАВНАЯ -->
         <section id="tab-home" class="tab-pane flex flex-col gap-4">
-            <!-- Header & Price Pill -->
             <div class="flex items-center justify-between pt-1">
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white">Сегодня</h1>
@@ -501,7 +553,6 @@
                 </div>
             </div>
 
-            <!-- Live "Чисто уже" Timer Strip -->
             <div class="rounded-2xl bg-slate-900/90 border border-slate-800/90 px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
@@ -510,7 +561,6 @@
                 <span id="clean-timer-value" class="text-sm font-bold text-emerald-400 tabular-nums">0 мин</span>
             </div>
 
-            <!-- Interactive Note on App Open (Neutral, Insightful, Non-Preachy) -->
             <div class="rounded-2xl bg-slate-900/75 border border-slate-800/80 px-4 py-3 flex flex-col gap-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-400">Мысль при входе</span>
@@ -523,7 +573,6 @@
                 </p>
             </div>
 
-            <!-- Interactive Resisted Feedback Banner (Appears after pressing "Устоял (+1)") -->
             <div id="saved-interactive-banner" class="hidden rounded-2xl bg-emerald-950/50 border border-emerald-500/35 px-4 py-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-emerald-300">Минус один импульс засчитан</span>
@@ -538,7 +587,6 @@
                 </div>
             </div>
 
-            <!-- Today's Summary Card -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-5 shadow-lg">
                 <div class="grid grid-cols-2 gap-4 pb-4 border-b border-slate-800/80">
                     <div>
@@ -558,9 +606,7 @@
                 </div>
             </div>
 
-            <!-- Two Large Thumb-Friendly Action Buttons -->
             <div class="flex flex-col gap-3">
-                <!-- Saved / Resisted Button -->
                 <button id="btn-saved" onclick="logEvent('saved')" class="pressable w-full rounded-3xl p-5 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-900/40 border border-emerald-400/20 flex items-center justify-between">
                     <div class="flex items-center gap-3.5 text-left">
                         <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
@@ -578,7 +624,6 @@
                     </div>
                 </button>
 
-                <!-- Extra / Unnecessary Stick Button -->
                 <button id="btn-extra" onclick="logEvent('extra')" class="pressable w-full rounded-3xl p-5 bg-gradient-to-br from-orange-500 to-rose-600 text-white shadow-lg shadow-rose-900/40 border border-rose-400/20 flex items-center justify-between">
                     <div class="flex items-center gap-3.5 text-left">
                         <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
@@ -597,7 +642,6 @@
                 </button>
             </div>
 
-            <!-- Goal (100,000 ₸), Rank & Annual Forecast Card -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2">
                     <div>
@@ -627,20 +671,16 @@
                 </div>
             </div>
 
-            <!-- Unlocked Achievements Strip on Home Screen -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-slate-300">Полученные достижения</span>
                     <button onclick="switchTab('stats')" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition-colors">
-                        <span id="home-achievements-counter">0 / 16</span> →
+                        <span id="home-achievements-counter">0 / 17</span> →
                     </button>
                 </div>
-                <div id="home-achievements-list" class="flex flex-wrap gap-1.5">
-                    <!-- Populated via JS -->
-                </div>
+                <div id="home-achievements-list" class="flex flex-wrap gap-1.5"></div>
             </div>
 
-            <!-- Subtle Undo Button -->
             <div class="flex justify-center pt-1">
                 <button id="btn-undo" onclick="undoLastEvent()" class="pressable px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800/80 flex items-center gap-2 disabled:opacity-35 disabled:pointer-events-none">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -651,13 +691,12 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 2: СТАТИСТИКА ==================== -->
+        <!-- TAB 2: СТАТИСТИКА -->
         <section id="tab-stats" class="tab-pane hidden flex-col gap-4">
             <div class="pt-1">
                 <h1 class="text-2xl font-bold tracking-tight text-white">Статистика</h1>
             </div>
 
-            <!-- Period Switcher -->
             <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-900 border border-slate-800">
                 <button onclick="setStatsPeriod('day')" data-period="day" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">День</button>
                 <button onclick="setStatsPeriod('week')" data-period="week" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">Неделя</button>
@@ -665,7 +704,6 @@
                 <button onclick="setStatsPeriod('year')" data-period="year" class="period-btn py-2 rounded-xl text-xs font-semibold transition-colors">Год</button>
             </div>
 
-            <!-- Streak & Best Record Card -->
             <div class="grid grid-cols-2 gap-3">
                 <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
                     <div class="text-xs font-medium text-slate-400">Без лишних подряд</div>
@@ -679,7 +717,6 @@
                 </div>
             </div>
 
-            <!-- Stat Cards -->
             <div class="grid grid-cols-2 gap-3">
                 <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
                     <div class="text-xs font-medium text-slate-400">Сэкономил</div>
@@ -693,7 +730,6 @@
                 </div>
             </div>
 
-            <!-- Net Balance & Annual Forecast Card -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <div>
@@ -708,7 +744,6 @@
                 </div>
             </div>
 
-            <!-- Simple Comparison Bar Visualization -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
                 <div class="flex items-center justify-between text-xs font-medium mb-2.5">
                     <span class="text-emerald-400">Устоял: <span id="bar-saved-pct">0%</span></span>
@@ -721,44 +756,34 @@
                 <div id="bar-empty-hint" class="text-center text-xs text-slate-500 mt-2 hidden">Нет записей за этот период</div>
             </div>
 
-            <!-- Time of Day Breakdown (Утро / День / Вечер / Ночь) -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-slate-200">По времени суток</h2>
                     <span class="text-[11px] text-slate-500">«Лишняя» / «Устоял»</span>
                 </div>
-                <div id="time-of-day-breakdown" class="flex flex-col gap-2.5">
-                    <!-- Populated via JS -->
-                </div>
+                <div id="time-of-day-breakdown" class="flex flex-col gap-2.5"></div>
             </div>
 
-            <!-- Achievements / Badges Grid -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-slate-200">Достижения</h2>
-                    <span id="achievements-counter" class="text-xs font-semibold text-amber-400 tabular-nums">0 / 16</span>
+                    <span id="achievements-counter" class="text-xs font-semibold text-amber-400 tabular-nums">0 / 17</span>
                 </div>
-                <div id="achievements-grid" class="grid grid-cols-2 gap-2.5">
-                    <!-- Populated via JS -->
-                </div>
+                <div id="achievements-grid" class="grid grid-cols-2 gap-2.5"></div>
             </div>
 
-            <!-- Recent Logs -->
             <div class="flex flex-col gap-2.5">
                 <h2 class="text-sm font-semibold text-slate-300 px-1">Последние записи</h2>
-                <div id="recent-logs-list" class="flex flex-col gap-2">
-                    <!-- Populated via JS -->
-                </div>
+                <div id="recent-logs-list" class="flex flex-col gap-2"></div>
             </div>
         </section>
 
-        <!-- ==================== TAB 3: НАСТРОЙКИ ==================== -->
+        <!-- TAB 3: НАСТРОЙКИ -->
         <section id="tab-settings" class="tab-pane hidden flex-col gap-5">
             <div class="pt-1">
                 <h1 class="text-2xl font-bold tracking-tight text-white">Настройки</h1>
             </div>
 
-            <!-- Pack & Calculation Settings -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 divide-y divide-slate-800/80 overflow-hidden">
                 <div class="p-4 flex items-center justify-between gap-4">
                     <label for="input-pack-price" class="text-sm font-medium text-slate-200">Цена пачки</label>
@@ -801,13 +826,11 @@
                 </div>
             </div>
 
-            <!-- Calculated Stick Price Preview -->
             <div class="flex items-center justify-between px-2 text-xs">
                 <span class="text-slate-400">Расчётная стоимость 1 стика:</span>
                 <span id="settings-price-preview" class="font-bold text-emerald-400 tabular-nums">61 ₸</span>
             </div>
 
-            <!-- Backup Section -->
             <div class="flex flex-col gap-2.5">
                 <h2 class="text-sm font-semibold text-slate-300 px-1">Резервная копия</h2>
                 <div class="grid grid-cols-2 gap-3">
@@ -827,7 +850,6 @@
                 <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)">
             </div>
 
-            <!-- Reset Data Button -->
             <button onclick="logoutAccount()" class="pressable w-full py-3 rounded-2xl bg-slate-800/90 border border-slate-700 text-sm font-semibold text-slate-200 flex items-center justify-center gap-2">
                 <span>Выйти из аккаунта</span>
                 <span id="active-user-badge" class="text-xs text-emerald-400"></span>
@@ -838,11 +860,11 @@
             </button>
 
             <p class="text-center text-[11px] text-slate-500">
-                Данные синхронизируются с облачным профилем пользователя.
+                Данные синхронизируются с профилем пользователя.
             </p>
         </section>
 
-        <!-- ==================== TAB 4: ЛЕНТА И ЛИДЕРЫ ==================== -->
+        <!-- TAB 4: ЛЕНТА И ЛИДЕРЫ -->
         <section id="tab-feed" class="tab-pane hidden flex-col gap-4">
             <div class="flex items-center justify-between pt-1">
                 <div>
@@ -854,7 +876,6 @@
                 </button>
             </div>
 
-            <!-- Leaderboard Card -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-white">Таблица лидеров</h2>
@@ -865,18 +886,14 @@
                 </div>
             </div>
 
-            <!-- Admin Role Management Panel (Visible only to Admin) -->
             <div id="admin-roles-panel" class="hidden rounded-3xl bg-amber-950/25 border border-amber-500/30 p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-semibold text-amber-300">Управление ролями (Админ)</h2>
+                    <h2 class="text-sm font-semibold text-amber-300">Управление ролями</h2>
                     <span class="text-[11px] text-amber-400/80">Назначение прав</span>
                 </div>
-                <div id="admin-roles-list" class="flex flex-col gap-2">
-                    <!-- Populated via JS -->
-                </div>
+                <div id="admin-roles-list" class="flex flex-col gap-2"></div>
             </div>
 
-            <!-- Message Composer with Basic Moderation -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-white">Написать в ленту</h2>
@@ -893,7 +910,6 @@
                 </p>
             </div>
 
-            <!-- Live Feed Stream -->
             <div class="flex flex-col gap-2.5">
                 <div class="flex items-center justify-between px-1">
                     <h2 class="text-sm font-semibold text-slate-300">События и сообщения</h2>
@@ -911,7 +927,6 @@
 
     </main>
 
-    <!-- Bottom Tab Navigation Bar -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 glass-bar border-t border-slate-800/80 pb-safe">
         <div class="max-w-md mx-auto grid grid-cols-4 h-16">
             <button id="nav-home" onclick="switchTab('home')" class="flex flex-col items-center justify-center gap-1 text-emerald-400 transition-colors">
@@ -942,7 +957,6 @@
         </div>
     </nav>
 
-    <!-- Custom Reset Confirmation Modal -->
     <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
         <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl flex flex-col gap-4">
             <div>
@@ -956,7 +970,6 @@
         </div>
     </div>
 
-    <!-- Custom Import JSON Modal -->
     <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
         <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl flex flex-col gap-3">
             <div class="flex items-center justify-between">
@@ -973,9 +986,6 @@
     </div>
 
     <script>
-        /**
-         * Storage keys & Default State
-         */
         const STORAGE_KEY_SETTINGS = 'glo_tracker_settings_v1';
         const STORAGE_KEY_ENTRIES = 'glo_tracker_entries_v1';
         const STORAGE_KEY_ACHIEVEMENTS = 'glo_tracker_achievements_v1';
@@ -1035,10 +1045,10 @@
         ];
 
         let settings = { ...DEFAULT_SETTINGS };
-        let entries = []; // { id: string, type: 'saved' | 'extra', ts: number }
-        let unlockedBadges = {}; // { [id]: timestamp }
+        let entries = [];
+        let unlockedBadges = {};
         let activeUserLogin = '';
-        let activeUserRole = 'user'; // 'admin' | 'user'
+        let activeUserRole = 'user';
         let authMode = 'login';
         let currentStatsPeriod = 'day';
         let toastTimeout = null;
@@ -1052,11 +1062,9 @@
 
         const BLOCKED_WORDS = ['спам', 'казино', 'ставки', 'крипта', '18+', 'хуй', 'пизд', 'бля', 'сука', 'ебан', 'мудак', 'идиот'];
 
-        /**
-         * Initialize App
-         */
         function init() {
             loadData();
+            hydrateFromLocalAccountIfNeeded();
             pickOpenNote();
             populateSettingsUI();
             renderAll();
@@ -1064,7 +1072,38 @@
             if (activeUserLogin) {
                 refreshCommunityTab();
             }
-            // Update live "Чисто уже" timer every second
+            setInterval(renderCleanTimer, 1000);
+        }
+
+        function hydrateFromLocalAccountIfNeeded() {
+            if (!activeUserLogin) return;
+            try {
+                const rawAccounts = localStorage.getItem('glo_tracker_local_accounts_v1');
+                let accounts = rawAccounts ? JSON.parse(rawAccounts) : null;
+                if (!accounts && window.name && window.name.startsWith('GLO_MIRROR:')) {
+                    const parsed = JSON.parse(window.name.slice('GLO_MIRROR:'.length));
+                    accounts = parsed?.accounts || null;
+                }
+                if (!accounts) return;
+                const key = encodeURIComponent(activeUserLogin.trim().toLowerCase());
+                const rec = accounts[key];
+                if (!rec) return;
+                if (rec.role === 'admin' || rec.role === 'user') {
+                    activeUserRole = rec.role;
+                }
+                const hasLocalEntries = Array.isArray(entries) && entries.length > 0;
+                const accEntries = Array.isArray(rec.data?.entries) ? rec.data.entries : [];
+                if (!hasLocalEntries && accEntries.length > 0) {
+                    entries = accEntries;
+                }
+                if (rec.data?.settings) {
+                    settings = { ...DEFAULT_SETTINGS, ...settings, ...rec.data.settings };
+                }
+                if (rec.data?.achievements && typeof rec.data.achievements === 'object') {
+                    unlockedBadges = { ...rec.data.achievements, ...unlockedBadges };
+                }
+            } catch (e) {}
+        }
             setInterval(renderCleanTimer, 1000);
         }
 
@@ -1248,28 +1287,46 @@
 
         function loadData() {
             try {
-                const savedSession = localStorage.getItem(STORAGE_KEY_SESSION);
+                let savedSession = localStorage.getItem(STORAGE_KEY_SESSION);
+                if (!savedSession) savedSession = readWindowMirror('session', '');
                 if (savedSession) {
                     activeUserLogin = savedSession;
                 }
-                const savedRole = localStorage.getItem(STORAGE_KEY_ROLE);
+                let savedRole = localStorage.getItem(STORAGE_KEY_ROLE);
+                if (!savedRole) savedRole = readWindowMirror('role', 'user');
                 if (savedRole === 'admin' || savedRole === 'user') {
                     activeUserRole = savedRole;
                 }
-                const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                let rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (!rawSettings) {
+                    const mirrorSettings = readWindowMirror('settings', null);
+                    if (mirrorSettings) rawSettings = JSON.stringify(mirrorSettings);
+                }
                 if (rawSettings) {
                     settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
                 }
-                const rawEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+                let rawEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+                if (!rawEntries) {
+                    const mirrorEntries = readWindowMirror('entries', null);
+                    if (mirrorEntries) rawEntries = JSON.stringify(mirrorEntries);
+                }
                 if (rawEntries) {
                     entries = JSON.parse(rawEntries);
                     if (!Array.isArray(entries)) entries = [];
                 }
-                const rawBadges = localStorage.getItem(STORAGE_KEY_ACHIEVEMENTS);
+                let rawBadges = localStorage.getItem(STORAGE_KEY_ACHIEVEMENTS);
+                if (!rawBadges) {
+                    const mirrorBadges = readWindowMirror('achievements', null);
+                    if (mirrorBadges) rawBadges = JSON.stringify(mirrorBadges);
+                }
                 if (rawBadges) {
                     unlockedBadges = JSON.parse(rawBadges) || {};
                 }
-                const rawHidden = localStorage.getItem('glo_tracker_hidden_authors_v1');
+                let rawHidden = localStorage.getItem('glo_tracker_hidden_authors_v1');
+                if (!rawHidden) {
+                    const mirrorHidden = readWindowMirror('hiddenAuthors', null);
+                    if (mirrorHidden) rawHidden = JSON.stringify(mirrorHidden);
+                }
                 if (rawHidden) {
                     const parsedHidden = JSON.parse(rawHidden);
                     if (Array.isArray(parsedHidden)) hiddenAuthors = parsedHidden;
@@ -1286,11 +1343,17 @@
                 if (activeUserLogin) {
                     localStorage.setItem(STORAGE_KEY_SESSION, activeUserLogin);
                     localStorage.setItem(STORAGE_KEY_ROLE, activeUserRole);
+                    writeWindowMirror('session', activeUserLogin);
+                    writeWindowMirror('role', activeUserRole);
                 }
                 localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
                 localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
                 localStorage.setItem(STORAGE_KEY_ACHIEVEMENTS, JSON.stringify(unlockedBadges));
                 localStorage.setItem('glo_tracker_hidden_authors_v1', JSON.stringify(hiddenAuthors));
+                writeWindowMirror('settings', settings);
+                writeWindowMirror('entries', entries);
+                writeWindowMirror('achievements', unlockedBadges);
+                writeWindowMirror('hiddenAuthors', hiddenAuthors);
                 if (activeUserLogin && window.CloudAuth) {
                     window.CloudAuth.syncUserData(activeUserLogin, {
                         settings,
@@ -1304,9 +1367,6 @@
             }
         }
 
-        /**
-         * Helpers: Pricing & Formatting
-         */
         function getPricePerStick() {
             const price = parseFloat(settings.packPrice) || 0;
             const count = Math.max(1, parseInt(settings.sticksPerPack, 10) || 20);
@@ -1360,9 +1420,6 @@
             el.textContent = formatElapsedDuration(Date.now() - baseTs);
         }
 
-        /**
-         * Returns the "logical" date string YYYY-MM-DD shifted by dayStartHour
-         */
         function getLogicalDayKey(timestamp) {
             const shiftMs = (parseInt(settings.dayStartHour, 10) || 0) * 3600 * 1000;
             const shifted = new Date(timestamp - shiftMs);
@@ -1385,9 +1442,6 @@
             return d.getTime();
         }
 
-        /**
-         * Streak & Gamification Calculations
-         */
         function calculateStreaks() {
             if (entries.length === 0) {
                 return { currentStreak: 0, bestStreak: 0, hasCleanDay: false };
@@ -1509,9 +1563,31 @@
             }
         }
 
-        /**
-         * Core Actions
-         */
+        function renderAll() {
+            const stickPrice = getPricePerStick();
+            const totalSavedCount = entries.filter(e => e.type === 'saved').length;
+            const totalSavedMoney = totalSavedCount * stickPrice;
+            const streaks = calculateStreaks();
+            const forecast = calculateAnnualForecast(totalSavedMoney);
+
+            evaluateAchievements({
+                totalSavedCount,
+                totalSavedMoney,
+                bestStreak: streaks.bestStreak,
+                hasCleanDay: streaks.hasCleanDay,
+                forecastMoney: forecast.money
+            });
+
+            const previewEl = document.getElementById('settings-price-preview');
+            if (previewEl) {
+                previewEl.textContent = formatStickPrice(stickPrice);
+            }
+
+            renderCleanTimer();
+            renderHome(totalSavedMoney, forecast, stickPrice);
+            renderStats(stickPrice, streaks, forecast);
+        }
+
         function logEvent(type) {
             const entry = {
                 id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1840,9 +1916,6 @@
             showToast('Запись удалена');
         }
 
-        /**
-         * Navigation
-         */
         function switchTab(tabName) {
             const tabs = ['home', 'stats', 'feed', 'settings'];
             tabs.forEach(t => {
@@ -1899,7 +1972,6 @@
             netEl.textContent = (netMoney > 0 ? '+' : '') + formatMoney(netMoney);
             netEl.className = 'text-lg font-bold tabular-nums ' + (netMoney > 0 ? 'text-emerald-400' : netMoney < 0 ? 'text-rose-400' : 'text-slate-200');
 
-            // Goal & Rank card
             const goalAmount = Math.max(1, parseFloat(settings.goalAmount) || 100000);
             const pct = Math.min(100, Math.round((totalSavedMoney / goalAmount) * 100));
 
@@ -2167,9 +2239,6 @@
             }).join('');
         }
 
-        /**
-         * Settings Handlers
-         */
         function populateSettingsUI() {
             document.getElementById('input-pack-price').value = settings.packPrice;
             document.getElementById('input-sticks-per-pack').value = settings.sticksPerPack;
@@ -2196,9 +2265,6 @@
             showToast('Настройки сохранены');
         }
 
-        /**
-         * Backup & Restore
-         */
         function exportBackup() {
             const payload = JSON.stringify({
                 app: 'Glo Tracker',
@@ -2287,9 +2353,6 @@
             }
         }
 
-        /**
-         * Reset Modal
-         */
         function openResetModal() {
             const modal = document.getElementById('reset-modal');
             modal.classList.remove('hidden');
@@ -2313,9 +2376,6 @@
             showToast('Все данные сброшены');
         }
 
-        /**
-         * Toast Utility
-         */
         function showToast(message) {
             const toast = document.getElementById('toast');
             toast.textContent = message;
