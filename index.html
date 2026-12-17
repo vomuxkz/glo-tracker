@@ -872,12 +872,12 @@
             </p>
         </section>
 
-        <!-- TAB 4: ЛЕНТА И ЛИДЕРЫ -->
+        <!-- TAB 4: ЛЕНТА -->
         <section id="tab-feed" class="tab-pane hidden flex-col gap-4">
             <div class="flex items-center justify-between gap-2 pt-1">
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white">Лента</h1>
-                    <p class="text-xs text-slate-400 mt-0.5">Лидеры, события и сообщения с модерацией</p>
+                    <p class="text-xs text-slate-400 mt-0.5">События и сообщения с модерацией</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-medium text-slate-300 cursor-pointer">
@@ -888,24 +888,6 @@
                         Обновить ↻
                     </button>
                 </div>
-            </div>
-
-            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-semibold text-white">Таблица лидеров</h2>
-                    <span class="text-[11px] text-amber-400 font-medium">По удержанным стикам</span>
-                </div>
-                <div id="leaderboard-list" class="flex flex-col gap-2">
-                    <div class="text-xs text-slate-500 py-2">Загрузка участников...</div>
-                </div>
-            </div>
-
-            <div id="admin-roles-panel" class="hidden rounded-3xl bg-amber-950/25 border border-amber-500/30 p-4 flex flex-col gap-2.5">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-semibold text-amber-300">Управление ролями</h2>
-                    <span class="text-[11px] text-amber-400/80">Назначение прав</span>
-                </div>
-                <div id="admin-roles-list" class="flex flex-col gap-2"></div>
             </div>
 
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
@@ -939,10 +921,41 @@
             </div>
         </section>
 
+        <!-- TAB 5: ПОЛЬЗОВАТЕЛИ И ЛИДЕРЫ -->
+        <section id="tab-users" class="tab-pane hidden flex-col gap-4">
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-white">Люди</h1>
+                    <p class="text-xs text-slate-400 mt-0.5">Участники, лидеры и роли</p>
+                </div>
+                <button onclick="refreshCommunityTab()" class="pressable px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200">
+                    Обновить ↻
+                </button>
+            </div>
+
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-white">Таблица лидеров</h2>
+                    <span class="text-[11px] text-amber-400 font-medium">По удержанным стикам</span>
+                </div>
+                <div id="leaderboard-list" class="flex flex-col gap-2">
+                    <div class="text-xs text-slate-500 py-2">Загрузка участников...</div>
+                </div>
+            </div>
+
+            <div id="admin-roles-panel" class="hidden rounded-3xl bg-amber-950/25 border border-amber-500/30 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-amber-300">Управление ролями</h2>
+                    <span class="text-[11px] text-amber-400/80">Назначение прав</span>
+                </div>
+                <div id="admin-roles-list" class="flex flex-col gap-2"></div>
+            </div>
+        </section>
+
     </main>
 
     <nav class="fixed bottom-0 left-0 right-0 z-40 glass-bar border-t border-slate-800/80 pb-safe">
-        <div class="max-w-md mx-auto grid grid-cols-4 h-16">
+        <div class="max-w-md mx-auto grid grid-cols-5 h-16">
             <button id="nav-home" onclick="switchTab('home')" class="flex flex-col items-center justify-center gap-1 text-emerald-400 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
@@ -960,6 +973,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
                 </svg>
                 <span class="text-[10px] font-semibold">Лента</span>
+            </button>
+            <button id="nav-users" onclick="switchTab('users')" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span class="text-[10px] font-semibold">Люди</span>
             </button>
             <button id="nav-settings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1379,7 +1398,7 @@
         function loadData() {
             try {
                 const savedTab = readPersistedItem(STORAGE_KEY_ACTIVE_TAB, 'activeTab', 'home');
-                if (['home', 'stats', 'feed', 'settings'].includes(savedTab)) {
+                if (['home', 'stats', 'feed', 'users', 'settings'].includes(savedTab)) {
                     currentTab = savedTab;
                 }
                 const savedAutoRefresh = readPersistedItem(STORAGE_KEY_FEED_AUTOREFRESH, 'feedAutoRefresh', '1');
@@ -2051,7 +2070,7 @@
         }
 
         function switchTab(tabName, shouldPersist = true) {
-            const validTabs = ['home', 'stats', 'feed', 'settings'];
+            const validTabs = ['home', 'stats', 'feed', 'users', 'settings'];
             const nextTab = validTabs.includes(tabName) ? tabName : 'home';
             currentTab = nextTab;
             if (shouldPersist) {
@@ -2075,7 +2094,7 @@
             });
             updateFeedAutoRefreshLoop();
             renderAll();
-            if (nextTab === 'feed') {
+            if (nextTab === 'feed' || nextTab === 'users') {
                 refreshCommunityTab();
             }
         }
