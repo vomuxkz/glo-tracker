@@ -111,6 +111,34 @@
                 <span id="clean-timer-value" class="text-sm font-bold text-emerald-400 tabular-nums">0 мин</span>
             </div>
 
+            <!-- Interactive Note on App Open (Neutral, Insightful, Non-Preachy) -->
+            <div class="rounded-2xl bg-slate-900/75 border border-slate-800/80 px-4 py-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-400">Мысль при входе</span>
+                    <button onclick="cycleOpenNote()" class="pressable text-[11px] font-medium text-slate-400 hover:text-slate-200 transition-colors">
+                        Ещё факт ↻
+                    </button>
+                </div>
+                <p id="open-note-text" class="text-xs text-slate-300 leading-relaxed">
+                    —
+                </p>
+            </div>
+
+            <!-- Interactive Resisted Feedback Banner (Appears after pressing "Устоял (+1)") -->
+            <div id="saved-interactive-banner" class="hidden rounded-2xl bg-emerald-950/50 border border-emerald-500/35 px-4 py-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-emerald-300">Минус один импульс засчитан</span>
+                    <button onclick="dismissSavedBanner()" class="text-[11px] text-emerald-400/75 hover:text-emerald-200">Скрыть</button>
+                </div>
+                <p id="saved-interactive-message" class="text-xs text-emerald-100/90 leading-snug"></p>
+                <div class="flex items-center gap-2 pt-0.5">
+                    <button onclick="boostSavedPulse()" class="pressable px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200">
+                        Закрепить победу ✨
+                    </button>
+                    <span id="saved-streak-mini" class="text-[11px] text-emerald-400/80 tabular-nums"></span>
+                </div>
+            </div>
+
             <!-- Today's Summary Card -->
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-5 shadow-lg">
                 <div class="grid grid-cols-2 gap-4 pb-4 border-b border-slate-800/80">
@@ -511,21 +539,90 @@
             { id: 'goal_reached', title: 'Цель покорена', desc: 'Накоплена вся цель' }
         ];
 
+        const OPEN_NOTES = [
+            'Тяга закурить без реального повода чаще всего длится 3–5 минут — это волна внимания, а не приказ действовать.',
+            'Стики «от нечего делать» обычно связаны с микро-паузой: мозгу нужен 2-минутный сдвиг фокуса, а не сам стик.',
+            'Когда куришь 3–4 подряд, первые два уже закрыли никотиновый фон, а следующие идут по чистой инерции.',
+            'Вода, глоток кофе или пара глубоких вдохов у окна помогают переключить сценарий без потери темпа.',
+            'Даже один пропущенный лишний стик за день меняет годовой прогноз заметнее, чем кажется по одной цифре.',
+            'Привычка часто срабатывает в переходных точках: вышел из дома, сел в авто, закончил задачу.',
+            'Отложить стик на 5 минут — не значит запретить себе навсегда. Это просто проверка: правда ли сейчас нужно?'
+        ];
+
+        const SAVED_INTERACTIVE_TIPS = [
+            'Отличный ход: ты отделил желание сделать паузу от автоматического нажатия кнопки.',
+            'Ещё один стик остался в пачке — темп накопления к цели стал чуть выше.',
+            'Пауза сработала: тяга пошла на спад, а счётчик сэкономленного вырос.',
+            'Маленькая победа без лишнего шума — именно так и перестраивается привычка.'
+        ];
+
         let settings = { ...DEFAULT_SETTINGS };
         let entries = []; // { id: string, type: 'saved' | 'extra', ts: number }
         let unlockedBadges = {}; // { [id]: timestamp }
         let currentStatsPeriod = 'day';
         let toastTimeout = null;
+        let currentNoteIndex = 0;
+        let currentSavedTipIndex = 0;
 
         /**
          * Initialize App
          */
         function init() {
             loadData();
+            pickOpenNote();
             populateSettingsUI();
             renderAll();
             // Update live "Чисто уже" timer every second
             setInterval(renderCleanTimer, 1000);
+        }
+
+        function pickOpenNote() {
+            if (OPEN_NOTES.length === 0) return;
+            currentNoteIndex = Math.floor(Math.random() * OPEN_NOTES.length);
+            renderOpenNote();
+        }
+
+        function cycleOpenNote() {
+            if (OPEN_NOTES.length === 0) return;
+            currentNoteIndex = (currentNoteIndex + 1) % OPEN_NOTES.length;
+            renderOpenNote();
+            if (navigator.vibrate) navigator.vibrate(10);
+        }
+
+        function renderOpenNote() {
+            const el = document.getElementById('open-note-text');
+            if (!el) return;
+            el.textContent = OPEN_NOTES[currentNoteIndex];
+        }
+
+        function showSavedInteractiveBanner() {
+            const banner = document.getElementById('saved-interactive-banner');
+            const msgEl = document.getElementById('saved-interactive-message');
+            const miniEl = document.getElementById('saved-streak-mini');
+            if (!banner || !msgEl || !miniEl) return;
+
+            const todayKey = getLogicalDayKey(Date.now());
+            const todaySaved = entries.filter(e => e.type === 'saved' && getLogicalDayKey(e.ts) === todayKey).length;
+            const totalSaved = entries.filter(e => e.type === 'saved').length;
+            const stickPrice = getPricePerStick();
+
+            const tip = SAVED_INTERACTIVE_TIPS[currentSavedTipIndex % SAVED_INTERACTIVE_TIPS.length];
+            msgEl.textContent = `${tip} Сейчас это +${formatStickPrice(stickPrice)} к копилке.`;
+            miniEl.textContent = `Сегодня устоял: ${todaySaved} · Всего: ${totalSaved}`;
+
+            banner.classList.remove('hidden');
+        }
+
+        function boostSavedPulse() {
+            currentSavedTipIndex = (currentSavedTipIndex + 1) % SAVED_INTERACTIVE_TIPS.length;
+            showSavedInteractiveBanner();
+            if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
+            showToast('Победа закреплена ✨');
+        }
+
+        function dismissSavedBanner() {
+            const banner = document.getElementById('saved-interactive-banner');
+            if (banner) banner.classList.add('hidden');
         }
 
         function loadData() {
@@ -785,8 +882,11 @@
 
             const p = formatStickPrice(getPricePerStick());
             if (type === 'saved') {
+                currentSavedTipIndex = Math.floor(Math.random() * SAVED_INTERACTIVE_TIPS.length);
+                showSavedInteractiveBanner();
                 showToast(`Устоял! +${p} в экономию`);
             } else {
+                dismissSavedBanner();
                 showToast(`Лишняя: −${p}`);
             }
         }
