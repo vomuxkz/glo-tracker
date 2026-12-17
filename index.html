@@ -2,436 +2,385 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b101b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Glo Tracker</title>
   <style>
     :root {
-      --bg: #0b101b;
-      --bg-elev: #121a2a;
-      --bg-card: #151e30;
-      --bg-card-2: #1b263b;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text: #f3f6fb;
-      --text-muted: #8ea0be;
-      --text-dim: #647593;
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --muted: #94a3b8;
       --green: #10b981;
-      --green-2: #059669;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --orange: #f97316;
-      --orange-2: #ea580c;
+      --green-dark: #059669;
       --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.14);
       --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
       --blue: #3b82f6;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --radius: 18px;
-      --radius-sm: 12px;
-      --nav-h: 68px;
+      --radius: 16px;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      min-height: 100%;
-      overscroll-behavior-y: none;
     }
 
     body {
-      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 12px) + 20px);
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #090e1c 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
     }
 
-    .app-shell {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: max(env(safe-area-inset-top, 14px), 14px) 14px 20px;
+    .hidden {
+      display: none !important;
     }
 
-    .hidden { display: none !important; }
-
-    /* Auth */
     .auth-wrap {
-      min-height: 92vh;
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 20px;
     }
 
     .auth-card {
       width: 100%;
       max-width: 420px;
-      background: linear-gradient(180deg, #162033 0%, #101726 100%);
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 22px 18px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    .auth-kicker {
+    .kicker {
       font-size: 11px;
-      letter-spacing: 0.1em;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--green);
-      font-weight: 700;
       margin-bottom: 6px;
     }
 
-    .auth-title {
-      font-size: 24px;
-      font-weight: 800;
-      margin: 0 0 8px;
+    h1, h2, h3 {
+      margin: 0;
     }
 
     .auth-sub {
+      color: var(--muted);
       font-size: 13px;
-      color: var(--text-muted);
       line-height: 1.45;
-      margin: 0 0 18px;
+      margin-top: 8px;
+      margin-bottom: 18px;
     }
 
-    .segmented {
+    .seg-group {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #0d1320;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--surface-2);
       padding: 4px;
+      border-radius: 12px;
       margin-bottom: 16px;
-      gap: 4px;
     }
 
     .seg-btn {
-      border: none;
+      border: 0;
       background: transparent;
-      color: var(--text-muted);
+      color: var(--muted);
       padding: 9px 10px;
       border-radius: 9px;
+      font-size: 13px;
       font-weight: 600;
-      font-size: 14px;
       cursor: pointer;
     }
 
     .seg-btn.active {
-      background: var(--bg-card-2);
+      background: var(--surface);
       color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 
     .field {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .field label {
       display: block;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-bottom: 6px;
-      font-weight: 600;
     }
 
-    .input, .select, .textarea {
+    .input, select, textarea {
       width: 100%;
-      background: #0d1422;
-      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       color: var(--text);
       border-radius: 12px;
-      padding: 12px 13px;
-      font-size: 15px;
+      padding: 11px 13px;
+      font-size: 14px;
       outline: none;
-      font-family: inherit;
     }
 
-    .textarea {
-      resize: vertical;
-      min-height: 76px;
-      line-height: 1.4;
-    }
-
-    .input:focus, .select:focus, .textarea:focus {
+    .input:focus, select:focus, textarea:focus {
       border-color: var(--green);
     }
 
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-wrap .input {
+      padding-right: 44px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .btn {
-      border: none;
-      border-radius: 13px;
-      padding: 12px 16px;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      gap: 8px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
     }
 
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-block { width: 100%; }
-    .btn-primary { background: linear-gradient(135deg, var(--green), var(--green-2)); color: #fff; }
-    .btn-ghost { background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .btn-amber { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; font-weight: 600; }
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #062116;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .link-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 2px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
 
     .auth-error {
-      margin-top: 10px;
+      margin-top: 12px;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--red-soft);
-      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
       color: #fecaca;
       font-size: 13px;
     }
 
-    /* Header */
-    .page-header {
+    .tg-reset-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .app-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .top-bar {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
     }
 
-    .page-title {
-      margin: 0;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .page-sub {
-      margin: 3px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      font-weight: 600;
-    }
-
-    .pill strong { color: var(--text); }
-
-    /* Cards */
     .card {
-      background: var(--bg-card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
 
-    .card-head {
+    .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .card-note {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
-    .status-banner {
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      margin-bottom: 12px;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      background: var(--red-soft);
-      color: #fecaca;
-    }
-
-    .clean-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 14px;
-      margin-bottom: 12px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-      margin-right: 8px;
-    }
-
-    .money-grid {
+    .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
-    .money-label {
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .metric-label {
       font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+      color: var(--muted);
     }
 
-    .money-val {
-      font-size: 24px;
+    .metric-val {
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      margin-top: 4px;
     }
 
-    .money-val.green { color: var(--green); }
-    .money-val.red { color: var(--red); }
-
-    .balance-row {
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
       margin-top: 12px;
-      padding-top: 11px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      color: var(--text-muted);
     }
 
-    .balance-row strong {
-      font-size: 17px;
-      color: var(--text);
-    }
-
-    .action-btn {
-      width: 100%;
-      border: none;
-      border-radius: 18px;
-      padding: 16px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: #fff;
+    .action-save {
+      background: var(--green);
+      color: #052015;
+      padding: 16px;
+      border-radius: 14px;
+      border: 0;
+      font-weight: 800;
+      font-size: 15px;
       cursor: pointer;
-      margin-bottom: 11px;
-      text-align: left;
-      transition: transform 0.08s ease;
     }
 
-    .action-btn:active { transform: scale(0.985); }
-    .action-btn.save { background: linear-gradient(135deg, #10b981, #047857); }
-    .action-btn.extra { background: linear-gradient(135deg, #f97316, #e11d48); }
-
-    .action-left { display: flex; align-items: center; gap: 13px; }
-    .action-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: rgba(255,255,255,0.18);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; font-weight: 800;
-    }
-    .action-title { font-size: 18px; font-weight: 800; }
-    .action-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
-    .action-count {
-      min-width: 46px; height: 46px; border-radius: 13px;
-      background: rgba(0, 0, 0, 0.22);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800;
+    .action-extra {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 16px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
     }
 
     .progress-track {
-      height: 8px;
+      height: 10px;
+      background: var(--surface-2);
       border-radius: 999px;
-      background: #0d1320;
       overflow: hidden;
-      margin: 10px 0 8px;
+      margin: 10px 0;
     }
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--green), #34d399);
-      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green-dark), var(--green));
+      width: 0%;
       transition: width 0.25s ease;
+    }
+
+    .row-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
     }
-    .badge-green { background: var(--green-soft); color: #6ee7b7; }
-    .badge-amber { background: var(--amber-soft); color: #fcd34d; }
-    .badge-red { background: var(--red-soft); color: #fca5a5; }
-    .badge-blue { background: var(--blue-soft); color: #93c5fd; }
 
-    /* Toggle checkbox pill */
-    .auto-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      font-size: 12px;
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-      font-weight: 600;
-    }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-blue { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
 
-    .auto-toggle input {
-      accent-color: var(--green);
-      width: 15px;
-      height: 15px;
-      margin: 0;
-    }
-
-    /* Lists */
-    .item-row {
-      background: #101726;
+    .item-row, .person-row {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 12px;
       margin-bottom: 8px;
     }
 
-    .item-row:last-child { margin-bottom: 0; }
+    .person-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
     .item-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .item-meta {
@@ -440,586 +389,474 @@
       gap: 6px;
       flex-wrap: wrap;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
-    .item-meta strong { color: var(--text); font-size: 13px; }
-    .item-text { font-size: 14px; line-height: 1.4; color: #e6edf7; word-break: break-word; }
+    .item-text {
+      font-size: 14px;
+      line-height: 1.45;
+    }
 
     .reply-box {
       margin-top: 8px;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 10px;
       background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-left: 3px solid var(--green);
       font-size: 13px;
     }
 
     .reply-head {
       font-size: 11px;
-      color: #6ee7b7;
       font-weight: 700;
-      margin-bottom: 3px;
-    }
-
-    .person-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #101726;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 12px;
-      margin-bottom: 8px;
-    }
-
-    .person-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    /* Stats & Achievements */
-    .period-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: #0d1320;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px;
-      margin-bottom: 12px;
-      gap: 4px;
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 12px;
+      color: #6ee7b7;
+      margin-bottom: 2px;
     }
 
     .ach-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
     }
 
     .ach-item {
-      background: #0f1625;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px;
       opacity: 0.55;
     }
 
     .ach-item.unlocked {
       opacity: 1;
       border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.06);
     }
 
-    .ach-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
-    .ach-desc { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
-    .ach-date { font-size: 11px; color: var(--amber); margin-top: 6px; font-weight: 600; }
+    .ach-title { font-weight: 700; font-size: 13px; }
+    .ach-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .ach-date { font-size: 11px; color: #fcd34d; margin-top: 6px; }
 
-    /* Settings */
-    .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .setting-row:last-child { border-bottom: none; }
-    .setting-input {
-      width: 120px;
-      text-align: right;
-      padding: 9px 10px;
-      font-size: 14px;
-    }
-
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(11, 16, 27, 0.96);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-strong);
-      padding: 6px 6px calc(env(safe-area-inset-bottom, 6px) + 4px);
-      z-index: 40;
-    }
-
-    .bottom-nav-inner {
-      max-width: 500px;
-      margin: 0 auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(12, 18, 34, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 2px;
+      padding: 6px 4px;
+      z-index: 30;
     }
 
     .nav-btn {
-      border: none;
       background: transparent;
-      color: var(--text-dim);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
+      border: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
       padding: 6px 2px;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 10px;
-      font-weight: 600;
     }
 
-    .nav-btn svg { width: 20px; height: 20px; }
-    .nav-btn.active { color: var(--green); }
+    .nav-btn.active {
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.1);
+    }
 
-    /* Toast */
     .toast {
       position: fixed;
-      top: max(env(safe-area-inset-top, 14px), 14px);
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1d293f;
-      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
       color: var(--text);
+      border: 1px solid var(--green);
       padding: 10px 16px;
-      border-radius: 999px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      z-index: 90;
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .row-inline {
-      display: flex;
-      gap: 8px;
-      align-items: center;
+      z-index: 60;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
     }
   </style>
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
 
-  <!-- AUTH SCREEN -->
-  <div id="authScreen" class="auth-wrap">
+  <!-- Экран входа / регистрации -->
+  <section id="authScreen" class="auth-wrap">
     <div class="auth-card">
-      <div class="auth-kicker">Glo Tracker · Аккаунт</div>
-      <h1 class="auth-title" id="authTitle">Вход в профиль</h1>
-      <p class="auth-sub">Логин и пароль сохраняют статистику в облаке Google Sheets и защищают логин от дублей на других устройствах.</p>
+      <div class="kicker">GLO TRACKER · АККАУНТ</div>
+      <h1 id="authTitle">Вход в профиль</h1>
+      <p class="auth-sub">
+        Логин и пароль сохраняют статистику в облаке Google Sheets и защищают логин от дублей на других устройствах.
+      </p>
 
-      <div class="segmented">
-        <button class="seg-btn active" id="authModeLogin" type="button" onclick="setAuthMode('login')">Вход</button>
-        <button class="seg-btn" id="authModeRegister" type="button" onclick="setAuthMode('register')">Регистрация</button>
+      <div class="seg-group">
+        <button id="authModeLogin" class="seg-btn active" type="button" onclick="setAuthMode('login')">Вход</button>
+        <button id="authModeRegister" class="seg-btn" type="button" onclick="setAuthMode('register')">Регистрация</button>
       </div>
 
       <form onsubmit="event.preventDefault(); submitAuthForm();">
         <div class="field">
           <label for="authLogin">Логин</label>
-          <input id="authLogin" class="input" type="text" autocomplete="username" placeholder="введите ваш логин" required />
+          <input id="authLogin" class="input" type="text" autocomplete="username" placeholder="например, vomux" required />
         </div>
+
+        <div id="authPhoneField" class="field hidden">
+          <label for="authPhone">Телефон (необязательно)</label>
+          <input id="authPhone" class="input" type="tel" autocomplete="tel" placeholder="+7 700 000 00 00" />
+        </div>
+
         <div class="field">
           <label for="authPassword">Пароль</label>
-          <input id="authPassword" class="input" type="password" autocomplete="current-password" placeholder="минимум 4 символа" required />
+          <div class="pass-wrap">
+            <input id="authPassword" class="input" type="password" autocomplete="current-password" placeholder="Минимум 4 символа" required />
+            <button id="togglePassBtn" class="eye-btn" type="button" aria-label="Показать пароль" onclick="togglePasswordVisibility()">
+              <span id="eyeIconOpen">👁</span>
+              <span id="eyeIconOff" class="hidden">🙈</span>
+            </button>
+          </div>
         </div>
+
         <button id="authSubmitBtn" class="btn btn-primary btn-block" type="submit">Войти</button>
       </form>
+
+      <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+        <button class="link-btn" type="button" onclick="openTelegramResetForm()">Забыли пароль? Код в Telegram</button>
+      </div>
+
+      <div id="tgResetBox" class="tg-reset-box hidden">
+        <div class="card-note" style="margin-bottom: 10px;">
+          Сначала привяжите логин в боте командой <code>/link логин</code>, затем введите 6-значный код из Telegram и новый пароль.
+        </div>
+        <div class="field">
+          <label for="tgResetCode">Код из Telegram (6 цифр)</label>
+          <div class="row-inline">
+            <input id="tgResetCode" class="input" style="flex: 1;" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
+            <button id="tgSendCodeBtn" class="btn btn-ghost btn-sm" type="button" onclick="requestTelegramResetCode()">Отправить код</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom: 10px;">
+          <label for="tgNewPassword">Новый пароль</label>
+          <input id="tgNewPassword" class="input" type="password" placeholder="Минимум 4 символа" />
+        </div>
+        <button id="tgConfirmCodeBtn" class="btn btn-amber btn-block btn-sm" type="button" onclick="submitTelegramResetCode()">
+          Подтвердить и сменить пароль
+        </button>
+      </div>
+
       <div id="authError" class="auth-error hidden"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- MAIN APP -->
-  <div id="mainApp" class="app-shell hidden">
-    <div id="blockedBanner" class="status-banner hidden">
-      Ваш аккаунт заблокирован администратором. Публикация в ленту и отправка предложений отключены.
+  <!-- Основное приложение -->
+  <main id="mainApp" class="app-container hidden">
+    <div class="top-bar">
+      <div>
+        <div class="kicker">GLO TRACKER</div>
+        <div id="todayDateLabel" class="card-note"></div>
+      </div>
+      <div class="row-inline">
+        <span class="badge badge-blue">Чисто: <span id="cleanTimer" style="margin-left: 4px;">0 мин</span></span>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="refreshFromCloud(true)">Обновить</button>
+      </div>
     </div>
 
-    <!-- TAB: HOME -->
+    <div id="blockedBanner" class="auth-error hidden" style="margin-bottom: 14px;">
+      Ваш аккаунт ограничен администратором. Публикация в ленту и отправка обращений недоступны.
+    </div>
+
+    <!-- Главная -->
     <section id="tab-home">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Сегодня</h1>
-          <p class="page-sub" id="todayDateLabel">—</p>
-        </div>
-        <div class="pill">1 стик: <strong id="stickCostLabel">61 ₸</strong></div>
-      </div>
-
-      <div class="clean-bar">
-        <div style="font-size:14px; color:var(--text-muted); display:flex; align-items:center;">
-          <span class="dot"></span>Чисто уже
-        </div>
-        <div id="cleanTimer" style="font-weight:700; color:var(--green); font-size:14px;">0 мин</div>
-      </div>
-
       <div class="card">
-        <div class="card-head">
-          <span style="font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:700;">Мысль при входе</span>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="nextTip()">Ещё факт ↻</button>
-        </div>
-        <div id="tipText" style="font-size:14px; line-height:1.45; color:#dce5f4;">—</div>
-      </div>
-
-      <div class="card">
-        <div class="money-grid">
+        <div class="card-header">
           <div>
-            <div class="money-label">Экономия</div>
-            <div id="todaySavedMoney" class="money-val green">0 ₸</div>
+            <h2>Сегодня</h2>
+            <div class="card-note">Цена стика: <strong id="stickCostLabel">61 ₸</strong></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="undoLastEntry()">Отменить последнее</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="metric-box">
+            <div class="metric-label">Удержано сегодня</div>
+            <div id="todaySavedMoney" class="metric-val" style="color: var(--green);">0 ₸</div>
             <div id="todaySavedCount" class="card-note">0 шт</div>
           </div>
-          <div style="text-align:right;">
-            <div class="money-label">Перерасход</div>
-            <div id="todayExtraMoney" class="money-val red">0 ₸</div>
+          <div class="metric-box">
+            <div class="metric-label">Лишних сегодня</div>
+            <div id="todayExtraMoney" class="metric-val" style="color: var(--red);">0 ₸</div>
             <div id="todayExtraCount" class="card-note">0 шт</div>
           </div>
         </div>
-        <div class="balance-row">
-          <span>Баланс за день</span>
-          <strong id="todayBalance">0 ₸</strong>
+
+        <div class="metric-box" style="margin-top: 10px;">
+          <div class="metric-label">Итоговый баланс за день</div>
+          <div id="todayBalance" class="metric-val">0 ₸</div>
+        </div>
+
+        <div class="action-grid">
+          <button class="action-save" type="button" onclick="addEntry('save')">
+            ✓ Устоял (<span id="btnSaveCount">0</span>)
+          </button>
+          <button class="action-extra" type="button" onclick="addEntry('extra')">
+            ✕ Лишняя (<span id="btnExtraCount">0</span>)
+          </button>
         </div>
       </div>
 
-      <button class="action-btn save" type="button" onclick="addEntry('save')">
-        <div class="action-left">
-          <div class="action-icon">✓</div>
-          <div>
-            <div class="action-title">Устоял (+1)</div>
-            <div class="action-sub">Хотел, но не покурил</div>
-          </div>
-        </div>
-        <div class="action-count" id="btnSaveCount">0</div>
-      </button>
-
-      <button class="action-btn extra" type="button" onclick="addEntry('extra')">
-        <div class="action-left">
-          <div class="action-icon">!</div>
-          <div>
-            <div class="action-title">Лишняя (+1)</div>
-            <div class="action-sub">От нечего делать / подряд</div>
-          </div>
-        </div>
-        <div class="action-count" id="btnExtraCount">0</div>
-      </button>
-
       <div class="card">
-        <div class="card-head">
+        <div class="card-header">
           <div>
-            <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Уровень</div>
-            <div id="levelName" style="font-size:17px; font-weight:800;">Новичок</div>
+            <div class="card-note">Уровень: <strong id="levelName">Новичок</strong></div>
+            <div id="totalSavedLabel" class="card-note" style="margin-top: 2px;">Накоплено: 0 ₸</div>
           </div>
-          <div style="text-align:right;">
+          <div style="text-align: right;">
             <div class="card-note">Цель</div>
-            <div id="goalLabel" style="font-size:14px; font-weight:700; color:var(--green);">100 000 ₸</div>
+            <strong id="goalLabel">100 000 ₸</strong>
           </div>
         </div>
-        <div class="row-inline" style="justify-content:space-between; font-size:12px; color:var(--text-muted);">
-          <span id="totalSavedLabel">Накоплено: 0 ₸</span>
-          <span id="goalPctLabel">0%</span>
+
+        <div class="progress-track">
+          <div id="goalBar" class="progress-fill"></div>
         </div>
-        <div class="progress-track"><div id="goalBar" class="progress-fill" style="width:0%;"></div></div>
-        <div id="nextLevelLabel" class="card-note" style="margin-bottom:8px;">—</div>
-        <div class="row-inline" style="justify-content:space-between; font-size:13px;">
-          <span class="card-note">Прогноз за год:</span>
-          <strong id="annualForecastLabel">0 ₸</strong>
+
+        <div class="card-header" style="margin-bottom: 0; margin-top: 6px;">
+          <span id="nextLevelLabel" class="card-note"></span>
+          <strong id="goalPctLabel" style="font-size: 13px;">0%</strong>
+        </div>
+
+        <div class="card-note" style="margin-top: 10px;">
+          Прогноз за год при текущем темпе: <strong id="annualForecastLabel">0 ₸</strong>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <span class="card-title">Открытые достижения</span>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="switchTab('stats')" id="homeAchCount">0 / 15 →</button>
+        <div class="card-header">
+          <h3>Достижения</h3>
+          <button class="link-btn" type="button" onclick="switchTab('stats')" id="homeAchCount">0 / 15 →</button>
         </div>
-        <div id="homeAchBadges" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        <div id="homeAchBadges" class="row-inline"></div>
       </div>
 
-      <button class="btn btn-ghost btn-block" type="button" onclick="undoLastEntry()">↶ Отменить последнее действие</button>
+      <div class="card">
+        <div class="card-header">
+          <h3>Подсказка</h3>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="nextTip()">Другая</button>
+        </div>
+        <p id="tipText" class="item-text" style="margin: 0; color: var(--muted);"></p>
+      </div>
     </section>
 
-    <!-- TAB: FEED -->
+    <!-- Лента -->
     <section id="tab-feed" class="hidden">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Лента</h1>
-          <p class="page-sub">События и сообщения с модерацией</p>
-        </div>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="refreshFromCloud(true)">Обновить ↻</button>
-      </div>
-
-      <div class="card" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between;">
-        <label class="auto-toggle">
-          <input type="checkbox" id="feedAutoRefresh" onchange="toggleAutoRefresh(this.checked)" />
-          Автообновление
-        </label>
-        <span class="card-note" id="cloudSyncLabel">Облако подключено</span>
-      </div>
-
       <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">Написать в ленту</h3>
-          <span class="card-note">Антиспам и фильтр</span>
+        <div class="card-header">
+          <h2>Лента активности</h2>
+          <label class="card-note row-inline" style="cursor: pointer;">
+            <input id="feedAutoRefresh" type="checkbox" onchange="toggleAutoRefresh(this.checked)" />
+            Автообновление (15с)
+          </label>
         </div>
-        <div class="row-inline">
-          <input id="feedInput" class="input" type="text" maxlength="220" placeholder="Короткое сообщение или настрой..." />
+
+        <div class="row-inline" style="margin-bottom: 12px;">
+          <input id="feedInput" class="input" style="flex: 1;" type="text" maxlength="300" placeholder="Написать сообщение в ленту..." />
           <button class="btn btn-primary" type="button" onclick="sendFeedMessage()">Отправить</button>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">События и сообщения</h3>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="resetHiddenFeed()" id="hiddenCountBtn">Сбросить скрытых (0)</button>
+        <div class="card-header" style="margin-bottom: 8px;">
+          <span class="card-note">Последние события и сообщения</span>
+          <button id="hiddenCountBtn" class="link-btn" type="button" onclick="resetHiddenFeed()">Сбросить скрытых (0)</button>
         </div>
         <div id="feedList"></div>
       </div>
     </section>
 
-    <!-- TAB: PEOPLE -->
+    <!-- Люди -->
     <section id="tab-people" class="hidden">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Люди</h1>
-          <p class="page-sub">Лидеры, роли и блокировка спамеров</p>
-        </div>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="refreshFromCloud(true)">Обновить ↻</button>
-      </div>
-
       <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">Таблица лидеров</h3>
-          <span class="card-note">По экономии и стикам</span>
+        <div class="card-header">
+          <h2>Лидерборд</h2>
+          <span class="card-note">По накопленной сумме</span>
         </div>
         <div id="leaderboardList"></div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">Управление участниками</h3>
-          <span class="card-note" id="peopleAdminHint">Права модерации</span>
+        <div class="card-header">
+          <h3>Участники</h3>
+          <span id="peopleAdminHint" class="card-note"></span>
         </div>
         <div id="peopleManageList"></div>
       </div>
     </section>
 
-    <!-- TAB: FEEDBACK / PROPOSALS -->
+    <!-- Предложения -->
     <section id="tab-feedback" class="hidden">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Предложения</h1>
-          <p class="page-sub">Идеи по доработке и ответы админа</p>
-        </div>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="refreshFromCloud(true)">Обновить ↻</button>
-      </div>
-
       <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">Отправить обращение</h3>
-          <span class="card-note">Видно вам и админу</span>
-        </div>
+        <h2>Предложения и обратная связь</h2>
+        <p class="auth-sub" style="margin-top: 6px; margin-bottom: 12px;">
+          Отправьте идею, сообщение об ошибке или вопрос администратору.
+        </p>
+
         <div class="field">
-          <label for="feedbackCategory">Тема</label>
-          <select id="feedbackCategory" class="select">
-            <option value="idea">Предложение по доработке</option>
-            <option value="bug">Ошибка / баг</option>
-            <option value="question">Вопрос администратору</option>
+          <label for="feedbackCategory">Категория</label>
+          <select id="feedbackCategory">
+            <option value="idea">Идея</option>
+            <option value="bug">Баг</option>
+            <option value="question">Вопрос</option>
           </select>
         </div>
+
         <div class="field">
-          <label for="feedbackText">Сообщение</label>
-          <textarea id="feedbackText" class="textarea" maxlength="600" placeholder="Опишите идею или проблему..."></textarea>
+          <label for="feedbackText">Текст обращения</label>
+          <textarea id="feedbackText" rows="3" placeholder="Опишите предложение или проблему..."></textarea>
         </div>
-        <button class="btn btn-primary btn-block" type="button" onclick="sendFeedback()">Отправить администратору</button>
+
+        <button class="btn btn-primary btn-block" type="button" onclick="sendFeedback()">Отправить обращение</button>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h3 class="card-title" id="feedbackListTitle">Мои сообщения</h3>
-          <span class="card-note" id="feedbackListCount">0</span>
+        <div class="card-header">
+          <h3 id="feedbackListTitle">Мои сообщения</h3>
+          <span id="feedbackListCount" class="badge badge-blue">0</span>
         </div>
         <div id="feedbackList"></div>
       </div>
     </section>
 
-    <!-- TAB: STATS -->
+    <!-- Статистика -->
     <section id="tab-stats" class="hidden">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Статистика</h1>
-          <p class="page-sub">Аналитика, достижения и журнал</p>
-        </div>
-      </div>
-
-      <div class="period-tabs">
-        <button class="seg-btn active" type="button" data-period="day" onclick="setStatsPeriod('day')">День</button>
-        <button class="seg-btn" type="button" data-period="week" onclick="setStatsPeriod('week')">Неделя</button>
-        <button class="seg-btn" type="button" data-period="month" onclick="setStatsPeriod('month')">Месяц</button>
-        <button class="seg-btn" type="button" data-period="year" onclick="setStatsPeriod('year')">Год</button>
-      </div>
-
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div class="money-label">Без лишних подряд</div>
-          <div id="statStreak" class="money-val green" style="font-size:22px;">0 дн.</div>
-          <div class="card-note">Текущая серия</div>
-        </div>
-        <div class="stat-box">
-          <div class="money-label">Лучший рекорд</div>
-          <div id="statBestStreak" class="money-val" style="font-size:22px; color:var(--amber);">0 дн.</div>
-          <div class="card-note">Максимум дней</div>
-        </div>
-        <div class="stat-box">
-          <div class="money-label">Сэкономил</div>
-          <div id="statSavedMoney" class="money-val green" style="font-size:21px;">0 ₸</div>
-          <div id="statSavedCount" class="card-note">0 шт</div>
-        </div>
-        <div class="stat-box">
-          <div class="money-label">Лишних</div>
-          <div id="statExtraMoney" class="money-val red" style="font-size:21px;">0 ₸</div>
-          <div id="statExtraCount" class="card-note">0 шт</div>
-        </div>
-      </div>
-
       <div class="card">
-        <div class="row-inline" style="justify-content:space-between;">
-          <div>
-            <div class="card-title">Итоговый баланс</div>
-            <div id="statPeriodSub" class="card-note">За сегодня</div>
+        <div class="card-header">
+          <h2>Статистика</h2>
+          <span id="statPeriodSub" class="card-note">За сегодня</span>
+        </div>
+
+        <div class="seg-group" style="grid-template-columns: repeat(4, 1fr);">
+          <button class="seg-btn active" data-period="day" type="button" onclick="setStatsPeriod('day')">День</button>
+          <button class="seg-btn" data-period="week" type="button" onclick="setStatsPeriod('week')">Неделя</button>
+          <button class="seg-btn" data-period="month" type="button" onclick="setStatsPeriod('month')">Месяц</button>
+          <button class="seg-btn" data-period="year" type="button" onclick="setStatsPeriod('year')">Год</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="metric-box">
+            <div class="metric-label">Текущая серия</div>
+            <div id="statStreak" class="metric-val">0 дн.</div>
           </div>
-          <strong id="statBalance" style="font-size:20px;">0 ₸</strong>
+          <div class="metric-box">
+            <div class="metric-label">Лучшая серия</div>
+            <div id="statBestStreak" class="metric-val">0 дн.</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Удержано за период</div>
+            <div id="statSavedMoney" class="metric-val" style="color: var(--green);">0 ₸</div>
+            <div id="statSavedCount" class="card-note">0 шт</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Лишних за период</div>
+            <div id="statExtraMoney" class="metric-val" style="color: var(--red);">0 ₸</div>
+            <div id="statExtraCount" class="card-note">0 шт</div>
+          </div>
+        </div>
+
+        <div class="metric-box" style="margin-top: 10px;">
+          <div class="metric-label">Баланс за период</div>
+          <div id="statBalance" class="metric-val">0 ₸</div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">Все достижения</h3>
-          <span class="card-note" id="achSummary">0 / 15</span>
+        <div class="card-header">
+          <h3>Достижения</h3>
+          <span id="achSummary" class="badge badge-amber">0 / 15</span>
         </div>
         <div id="achGrid" class="ach-grid"></div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">Последние записи</h3>
+        <div class="card-header">
+          <h3>Последние записи</h3>
         </div>
         <div id="recentEntriesList"></div>
       </div>
     </section>
 
-    <!-- TAB: SETTINGS -->
+    <!-- Настройки -->
     <section id="tab-settings" class="hidden">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Настройки</h1>
-          <p class="page-sub">Параметры расчёта и резервная копия</p>
-        </div>
-      </div>
-
       <div class="card">
-        <div class="setting-row">
-          <div>
-            <div class="card-title">Цена пачки</div>
-          </div>
-          <input id="setPackPrice" class="input setting-input" type="number" min="1" onchange="saveSettingsFromUI()" />
+        <h2>Настройки</h2>
+        <div class="field" style="margin-top: 12px;">
+          <label for="setPackPrice">Цена пачки</label>
+          <input id="setPackPrice" class="input" type="number" min="1" oninput="document.getElementById('setStickCostPreview').textContent = formatMoney((Number(this.value)||1220)/Math.max(1, Number(document.getElementById('setSticksPerPack').value)||20), document.getElementById('setCurrency').value)" />
         </div>
-        <div class="setting-row">
-          <div>
-            <div class="card-title">Стиков в пачке</div>
-          </div>
-          <input id="setSticksPerPack" class="input setting-input" type="number" min="1" onchange="saveSettingsFromUI()" />
+        <div class="field">
+          <label for="setSticksPerPack">Стиков в пачке</label>
+          <input id="setSticksPerPack" class="input" type="number" min="1" oninput="document.getElementById('setStickCostPreview').textContent = formatMoney((Number(document.getElementById('setPackPrice').value)||1220)/Math.max(1, Number(this.value)||20), document.getElementById('setCurrency').value)" />
         </div>
-        <div class="setting-row">
-          <div>
-            <div class="card-title">Цель накопления</div>
-            <div class="card-note">По умолчанию 100 000</div>
-          </div>
-          <input id="setGoalAmount" class="input setting-input" type="number" min="100" onchange="saveSettingsFromUI()" />
+        <div class="card-note" style="margin-bottom: 12px;">
+          Стоимость 1 стика: <strong id="setStickCostPreview">61 ₸</strong>
         </div>
-        <div class="setting-row">
-          <div>
-            <div class="card-title">Валюта</div>
-          </div>
-          <select id="setCurrency" class="select setting-input" onchange="saveSettingsFromUI()">
-            <option value="₸">₸ (Тенге)</option>
-            <option value="₽">₽ (Рубль)</option>
-            <option value="$">$ (USD)</option>
-            <option value="€">€ (EUR)</option>
+        <div class="field">
+          <label for="setGoalAmount">Финансовая цель</label>
+          <input id="setGoalAmount" class="input" type="number" min="100" />
+        </div>
+        <div class="field">
+          <label for="setCurrency">Валюта</label>
+          <select id="setCurrency">
+            <option value="₸">₸ (тенге)</option>
+            <option value="₽">₽ (рубль)</option>
+            <option value="$">$ (доллар)</option>
+            <option value="€">€ (евро)</option>
           </select>
         </div>
-        <div class="setting-row">
-          <div>
-            <div class="card-title">Начало нового дня</div>
-            <div class="card-note">Записи до этого часа идут в прошлый день</div>
-          </div>
-          <select id="setDayStart" class="select setting-input" onchange="saveSettingsFromUI()">
+        <div class="field">
+          <label for="setDayStart">Начало нового дня (час)</label>
+          <select id="setDayStart">
             <option value="0">00:00</option>
-            <option value="3">03:00</option>
             <option value="4">04:00</option>
-            <option value="5">05:00</option>
             <option value="6">06:00</option>
           </select>
         </div>
+        <button class="btn btn-primary btn-block" type="button" onclick="saveSettingsFromUI()">Сохранить настройки</button>
       </div>
 
       <div class="card">
-        <div class="row-inline" style="justify-content:space-between; margin-bottom:10px;">
-          <span class="card-note">Расчётная стоимость 1 стика:</span>
-          <strong id="setStickCostPreview" style="color:var(--green);">61 ₸</strong>
+        <h3>Резервная копия и сброс</h3>
+        <div class="row-inline" style="margin-top: 12px;">
+          <button class="btn btn-ghost" type="button" onclick="exportJSON()">Экспорт JSON</button>
+          <label class="btn btn-ghost" style="cursor: pointer;">
+            Импорт JSON
+            <input type="file" accept="application/json" class="hidden" onchange="importJSON(event)" />
+          </label>
+          <button class="btn btn-danger" type="button" onclick="resetProfileStats()">Сбросить статистику</button>
         </div>
-        <div class="row-inline" style="margin-bottom:10px;">
-          <button class="btn btn-ghost" style="flex:1;" type="button" onclick="exportJSON()">↓ Экспорт JSON</button>
-          <button class="btn btn-ghost" style="flex:1;" type="button" onclick="document.getElementById('importFile').click()">↑ Импорт JSON</button>
-          <input id="importFile" type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Профиль</h3>
+            <div class="card-note">Вошли как: <strong id="logoutLoginLabel"></strong></div>
+          </div>
+          <button class="btn btn-ghost" type="button" onclick="logout()">Выйти</button>
         </div>
-        <button class="btn btn-ghost btn-block" style="margin-bottom:10px;" type="button" onclick="switchTab('feedback')">💬 Предложения и связь с админом</button>
-        <button class="btn btn-ghost btn-block" style="margin-bottom:10px;" type="button" onclick="logout()">Выйти из аккаунта (<span id="logoutLoginLabel">—</span>)</button>
-        <button class="btn btn-danger btn-block" type="button" onclick="resetProfileStats()">Сбросить статистику профиля</button>
       </div>
     </section>
-  </div>
+  </main>
 
-  <!-- BOTTOM NAV -->
   <nav id="bottomNav" class="bottom-nav hidden">
-    <div class="bottom-nav-inner">
-      <button class="nav-btn active" data-tab="home" type="button" onclick="switchTab('home')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
-        <span>Главная</span>
-      </button>
-      <button class="nav-btn" data-tab="feed" type="button" onclick="switchTab('feed')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>Лента</span>
-      </button>
-      <button class="nav-btn" data-tab="people" type="button" onclick="switchTab('people')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>Люди</span>
-      </button>
-      <button class="nav-btn" data-tab="feedback" type="button" onclick="switchTab('feedback')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="M8 9h8M8 12h5"/></svg>
-        <span>Идеи</span>
-      </button>
-      <button class="nav-btn" data-tab="stats" type="button" onclick="switchTab('stats')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-        <span>Статистика</span>
-      </button>
-      <button class="nav-btn" data-tab="settings" type="button" onclick="switchTab('settings')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 .99 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Настройки</span>
-      </button>
-    </div>
+    <button class="nav-btn active" data-tab="home" type="button" onclick="switchTab('home')">Главная</button>
+    <button class="nav-btn" data-tab="feed" type="button" onclick="switchTab('feed')">Лента</button>
+    <button class="nav-btn" data-tab="people" type="button" onclick="switchTab('people')">Люди</button>
+    <button class="nav-btn" data-tab="feedback" type="button" onclick="switchTab('feedback')">Отзывы</button>
+    <button class="nav-btn" data-tab="stats" type="button" onclick="switchTab('stats')">Стат.</button>
+    <button class="nav-btn" data-tab="settings" type="button" onclick="switchTab('settings')">Настр.</button>
   </nav>
 
   <script>
@@ -1063,7 +900,7 @@
     let lastFeedSendTs = 0;
 
     let state = {
-      session: null, // { login, passwordHash }
+      session: null,
       user: null,
       users: [],
       feed: [],
@@ -1075,10 +912,25 @@
 
     function showToast(msg) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function showAuthError(msg) {
+      const errEl = document.getElementById("authError");
+      if (!errEl) return;
+      errEl.textContent = msg;
+      errEl.classList.remove("hidden");
+    }
+
+    function clearAuthError() {
+      const errEl = document.getElementById("authError");
+      if (!errEl) return;
+      errEl.textContent = "";
+      errEl.classList.add("hidden");
     }
 
     function escapeHtml(str) {
@@ -1122,7 +974,9 @@
       const settings = (userObj && userObj.settings) || {
         packPrice: 1220, sticksPerPack: 20, currency: "₸", dayStartHour: 4, goalAmount: 100000
       };
-      const entries = Array.isArray(userObj && userObj.entries) ? userObj.entries.slice().sort((a, b) => a.ts - b.ts) : [];
+      const entries = Array.isArray(userObj && userObj.entries)
+        ? userObj.entries.slice().sort((a, b) => a.ts - b.ts)
+        : [];
       const stickCost = getStickCost(settings);
 
       let totalSave = 0, totalExtra = 0, curRun = 0, maxSaveRun = 0;
@@ -1143,7 +997,6 @@
         }
       }
 
-      // Compute clean days streak accurately from entries
       const keys = Object.keys(dayMap).sort();
       let bestStreak = 0, tempStreak = 0;
       for (const k of keys) {
@@ -1188,7 +1041,9 @@
       if (window.crypto && window.crypto.subtle) {
         const buf = new TextEncoder().encode("glo_v4_" + str);
         const hash = await window.crypto.subtle.digest("SHA-256", buf);
-        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+        return Array.from(new Uint8Array(hash))
+          .map(b => b.toString(16).padStart(2, "0"))
+          .join("");
       }
       let h = 2166136261;
       const s = "glo_v4_" + str;
@@ -1225,7 +1080,7 @@
     function loadLocal() {
       try {
         const savedTab = localStorage.getItem(TAB_KEY);
-        if (savedTab && ["home","feed","people","feedback","stats","settings"].includes(savedTab)) {
+        if (savedTab && ["home", "feed", "people", "feedback", "stats", "settings"].includes(savedTab)) {
           state.activeTab = savedTab;
         }
         const ar = localStorage.getItem(AUTO_REFRESH_KEY);
@@ -1265,30 +1120,154 @@
       return res.json();
     }
 
+    function togglePasswordVisibility(inputId = "authPassword", openIconId = "eyeIconOpen", offIconId = "eyeIconOff", btnId = "togglePassBtn") {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const openIcon = document.getElementById(openIconId);
+      const offIcon = document.getElementById(offIconId);
+      const btn = document.getElementById(btnId);
+      const isHidden = input.type === "password";
+
+      input.type = isHidden ? "text" : "password";
+      if (openIcon) openIcon.classList.toggle("hidden", isHidden);
+      if (offIcon) offIcon.classList.toggle("hidden", !isHidden);
+      if (btn) btn.setAttribute("aria-label", isHidden ? "Скрыть пароль" : "Показать пароль");
+    }
+
+    function resetPasswordVisibility() {
+      const input = document.getElementById("authPassword");
+      if (input && input.type === "text") {
+        togglePasswordVisibility();
+      }
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       document.getElementById("authModeLogin").classList.toggle("active", mode === "login");
       document.getElementById("authModeRegister").classList.toggle("active", mode === "register");
       document.getElementById("authTitle").textContent = mode === "login" ? "Вход в профиль" : "Регистрация";
       document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Войти" : "Создать аккаунт";
-      document.getElementById("authError").classList.add("hidden");
+      const phoneField = document.getElementById("authPhoneField");
+      if (phoneField) phoneField.classList.toggle("hidden", mode !== "register");
+      clearAuthError();
+      resetPasswordVisibility();
+    }
+
+    function openTelegramResetForm() {
+      clearAuthError();
+      const login = document.getElementById("authLogin").value.trim().toLowerCase();
+      if (login.length < 2) {
+        showAuthError("Сначала введите логин в поле «Логин»");
+        return;
+      }
+      const box = document.getElementById("tgResetBox");
+      if (box) {
+        box.classList.remove("hidden");
+        const codeInput = document.getElementById("tgResetCode");
+        if (codeInput) codeInput.focus();
+      }
+      requestTelegramResetCode();
+    }
+
+    async function requestTelegramResetCode() {
+      const login = document.getElementById("authLogin").value.trim().toLowerCase();
+      clearAuthError();
+      if (login.length < 2) {
+        showAuthError("Введите логин в поле «Логин»");
+        return;
+      }
+      const sendBtn = document.getElementById("tgSendCodeBtn");
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Отправка...";
+      }
+      try {
+        const resp = await cloudPost({ action: "sendResetCode", login });
+        if (!resp || !resp.ok) {
+          showAuthError((resp && resp.error) || "Не удалось отправить код в Telegram");
+          return;
+        }
+        const box = document.getElementById("tgResetBox");
+        if (box) box.classList.remove("hidden");
+        showToast("Одноразовый код отправлен в Telegram");
+      } catch (_) {
+        showAuthError("Нет соединения с сервером");
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "Отправить код";
+        }
+      }
+    }
+
+    async function submitTelegramResetCode() {
+      const login = document.getElementById("authLogin").value.trim().toLowerCase();
+      const codeEl = document.getElementById("tgResetCode");
+      const newPassEl = document.getElementById("tgNewPassword");
+      const code = codeEl ? codeEl.value.trim() : "";
+      const newPass = newPassEl ? newPassEl.value : "";
+
+      clearAuthError();
+      if (login.length < 2) {
+        showAuthError("Введите логин в поле «Логин»");
+        return;
+      }
+      if (!/^\d{6}$/.test(code)) {
+        showAuthError("Введите 6-значный код из Telegram");
+        return;
+      }
+      if (newPass.length < 4) {
+        showAuthError("Новый пароль должен быть не короче 4 символов");
+        return;
+      }
+
+      const confirmBtn = document.getElementById("tgConfirmCodeBtn");
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Сохранение...";
+      }
+      try {
+        const newPasswordHash = await sha256(newPass);
+        const resp = await cloudPost({
+          action: "confirmResetCode",
+          login,
+          code,
+          newPasswordHash
+        });
+        if (!resp || !resp.ok) {
+          showAuthError((resp && resp.error) || "Ошибка смены пароля");
+          return;
+        }
+        document.getElementById("authPassword").value = newPass;
+        if (codeEl) codeEl.value = "";
+        if (newPassEl) newPassEl.value = "";
+        const box = document.getElementById("tgResetBox");
+        if (box) box.classList.add("hidden");
+        showToast("Пароль обновлён — нажмите «Войти»");
+      } catch (_) {
+        showAuthError("Нет соединения с сервером");
+      } finally {
+        if (confirmBtn) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "Подтвердить и сменить пароль";
+        }
+      }
     }
 
     async function submitAuthForm() {
       const login = document.getElementById("authLogin").value.trim().toLowerCase();
       const pass = document.getElementById("authPassword").value;
-      const errEl = document.getElementById("authError");
+      const phoneEl = document.getElementById("authPhone");
+      const phone = phoneEl ? phoneEl.value.trim() : "";
       const btn = document.getElementById("authSubmitBtn");
 
-      errEl.classList.add("hidden");
+      clearAuthError();
       if (login.length < 2) {
-        errEl.textContent = "Логин должен быть не короче 2 символов";
-        errEl.classList.remove("hidden");
+        showAuthError("Логин должен быть не короче 2 символов");
         return;
       }
       if (pass.length < 4) {
-        errEl.textContent = "Пароль должен быть не короче 4 символов";
-        errEl.classList.remove("hidden");
+        showAuthError("Пароль должен быть не короче 4 символов");
         return;
       }
 
@@ -1297,18 +1276,21 @@
 
       try {
         const passwordHash = await sha256(pass);
-        const resp = await cloudPost({
+        const payload = {
           action: authMode,
           login,
           passwordHash
-        });
+        };
+        if (authMode === "register" && phone) payload.phone = phone;
+
+        const resp = await cloudPost(payload);
 
         if (!resp || !resp.ok) {
-          errEl.textContent = (resp && resp.error) || "Не удалось выполнить запрос";
-          errEl.classList.remove("hidden");
+          showAuthError((resp && resp.error) || "Не удалось выполнить запрос");
           return;
         }
 
+        resetPasswordVisibility();
         state.session = { login, passwordHash };
         state.user = resp.user;
         state.users = Array.isArray(resp.users) ? resp.users : [];
@@ -1317,9 +1299,8 @@
         persistLocal();
         enterApp();
         showToast(authMode === "login" ? "Вход выполнен" : "Аккаунт создан");
-      } catch (e) {
-        errEl.textContent = "Ошибка соединения с облаком. Проверьте интернет.";
-        errEl.classList.remove("hidden");
+      } catch (_) {
+        showAuthError("Ошибка соединения с облаком. Проверьте интернет.");
       } finally {
         btn.disabled = false;
         btn.textContent = authMode === "login" ? "Войти" : "Создать аккаунт";
@@ -1359,7 +1340,7 @@
           if (showMsg) showToast("Данные обновлены");
         }
       } catch (_) {
-        if (showMsg) showToast("Нет связи с облаком");
+        if (showMsg) showToast("Нет связи с сервером");
       }
     }
 
@@ -1390,7 +1371,8 @@
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("mainApp").classList.remove("hidden");
       document.getElementById("bottomNav").classList.remove("hidden");
-      document.getElementById("feedAutoRefresh").checked = !!state.autoRefresh;
+      const autoCb = document.getElementById("feedAutoRefresh");
+      if (autoCb) autoCb.checked = !!state.autoRefresh;
       switchTab(state.activeTab || "home", true);
       renderAll();
       startAutoRefreshIfNeeded();
@@ -1399,7 +1381,7 @@
 
     function switchTab(tabName, silent) {
       state.activeTab = tabName;
-      document.querySelectorAll("main > section, #mainApp > section").forEach(sec => sec.classList.add("hidden"));
+      document.querySelectorAll("#mainApp > section").forEach(sec => sec.classList.add("hidden"));
       const target = document.getElementById("tab-" + tabName);
       if (target) target.classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
@@ -1544,7 +1526,7 @@
           showToast((resp && resp.error) || "Ошибка публикации");
         }
       } catch (_) {
-        showToast("Нет связи с облаком");
+        showToast("Нет связи с сервером");
       }
     }
 
@@ -1662,7 +1644,7 @@
           showToast((resp && resp.error) || "Ошибка отправки");
         }
       } catch (_) {
-        showToast("Нет связи с облаком");
+        showToast("Нет связи с сервером");
       }
     }
 
@@ -1691,7 +1673,7 @@
           showToast((resp && resp.error) || "Ошибка сохранения ответа");
         }
       } catch (_) {
-        showToast("Нет связи с облаком");
+        showToast("Нет связи с сервером");
       }
     }
 
