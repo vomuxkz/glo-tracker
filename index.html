@@ -198,6 +198,19 @@
                 </div>
             </div>
 
+            <!-- Unlocked Achievements Strip on Home Screen -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800/90 p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-300">Полученные достижения</span>
+                    <button onclick="switchTab('stats')" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition-colors">
+                        <span id="home-achievements-counter">0 / 16</span> →
+                    </button>
+                </div>
+                <div id="home-achievements-list" class="flex flex-wrap gap-1.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
             <!-- Subtle Undo Button -->
             <div class="flex justify-center pt-1">
                 <button id="btn-undo" onclick="undoLastEvent()" class="pressable px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800/80 flex items-center gap-2 disabled:opacity-35 disabled:pointer-events-none">
@@ -294,7 +307,7 @@
             <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-slate-200">Достижения</h2>
-                    <span id="achievements-counter" class="text-xs font-semibold text-amber-400 tabular-nums">0 / 8</span>
+                    <span id="achievements-counter" class="text-xs font-semibold text-amber-400 tabular-nums">0 / 16</span>
                 </div>
                 <div id="achievements-grid" class="grid grid-cols-2 gap-2.5">
                     <!-- Populated via JS -->
@@ -478,11 +491,20 @@
 
         const ACHIEVEMENT_DEFS = [
             { id: 'first_saved', title: 'Первый шаг', desc: '1-й удержанный стик' },
+            { id: 'saved_5', title: 'Пятёрочка', desc: '5 стиков удержано' },
             { id: 'saved_10', title: 'Десятка', desc: '10 стиков удержано' },
+            { id: 'saved_25', title: 'Четверть сотни', desc: '25 стиков удержано' },
+            { id: 'saved_50', title: 'Полсотни', desc: '50 стиков удержано' },
             { id: 'saved_100', title: 'Сотня стиков', desc: '100 стиков удержано' },
+            { id: 'saved_250', title: 'Двести пятьдесят', desc: '250 стиков удержано' },
+            { id: 'saved_500', title: 'Легенда воли', desc: '500 стиков удержано' },
+            { id: 'sniper_5', title: 'Снайпер', desc: '5 «Устоял» подряд' },
+            { id: 'sniper_10', title: 'Железный хват', desc: '10 «Устоял» подряд' },
             { id: 'clean_day', title: 'День без лишних', desc: 'Сутки без нажатий «Лишняя»' },
             { id: 'streak_3', title: '3 дня в тонусе', desc: 'Серия 3 дня без лишних' },
             { id: 'streak_7', title: 'Железная неделя', desc: 'Серия 7 дней без лишних' },
+            { id: 'money_10k', title: 'Первая десятка', desc: 'Сэкономлено 10 000' },
+            { id: 'money_50k', title: 'Половина пути', desc: 'Сэкономлено 50 000' },
             { id: 'forecast_100k', title: 'Темп на сотку', desc: 'Годовой прогноз ≥ 100 000' },
             { id: 'goal_reached', title: 'Цель покорена', desc: 'Накоплена вся цель' }
         ];
@@ -663,42 +685,42 @@
                     if (key !== todayKey || allDaySet.size > 0) {
                         hasCleanDay = true;
                     }
-                } else {
-                    runningStreak = 0;
-                }
-
-                cursor.setDate(cursor.getDate() + 1);
-            }
-
-            currentStreak = runningStreak;
-            return { currentStreak, bestStreak, hasCleanDay };
-        }
-
-        function calculateAnnualForecast(savedMoney) {
-            if (entries.length === 0 || savedMoney <= 0) {
-                return { money: 0, packs: 0 };
-            }
+        function getMaxSavedInARow() {
             const sorted = [...entries].sort((a, b) => a.ts - b.ts);
-            const elapsedMs = Math.max(Date.now() - sorted[0].ts, 6 * 3600 * 1000);
-            const elapsedDays = elapsedMs / (24 * 3600 * 1000);
-            const perDay = savedMoney / elapsedDays;
-            const yearlyMoney = perDay * 365;
-            const packPrice = Math.max(1, parseFloat(settings.packPrice) || 1220);
-            const packs = Math.round(yearlyMoney / packPrice);
-            return { money: yearlyMoney, packs };
+            let maxRun = 0;
+            let currentRun = 0;
+            sorted.forEach(e => {
+                if (e.type === 'saved') {
+                    currentRun++;
+                    if (currentRun > maxRun) maxRun = currentRun;
+                } else {
+                    currentRun = 0;
+                }
+            });
+            return maxRun;
         }
 
         function evaluateAchievements(statsSummary) {
             let newlyUnlocked = false;
             const now = Date.now();
+            const maxInARow = getMaxSavedInARow();
 
             const checks = {
                 first_saved: statsSummary.totalSavedCount >= 1,
+                saved_5: statsSummary.totalSavedCount >= 5,
                 saved_10: statsSummary.totalSavedCount >= 10,
+                saved_25: statsSummary.totalSavedCount >= 25,
+                saved_50: statsSummary.totalSavedCount >= 50,
                 saved_100: statsSummary.totalSavedCount >= 100,
+                saved_250: statsSummary.totalSavedCount >= 250,
+                saved_500: statsSummary.totalSavedCount >= 500,
+                sniper_5: maxInARow >= 5,
+                sniper_10: maxInARow >= 10,
                 clean_day: statsSummary.hasCleanDay,
                 streak_3: statsSummary.bestStreak >= 3,
                 streak_7: statsSummary.bestStreak >= 7,
+                money_10k: statsSummary.totalSavedMoney >= 10000,
+                money_50k: statsSummary.totalSavedMoney >= 50000,
                 forecast_100k: statsSummary.forecastMoney >= 100000,
                 goal_reached: statsSummary.totalSavedMoney >= (parseFloat(settings.goalAmount) || 100000)
             };
@@ -873,8 +895,31 @@
             document.getElementById('home-yearly-forecast').textContent =
                 `${formatMoney(forecast.money)} (${forecast.packs.toLocaleString('ru-RU')} пачек)`;
 
+            renderHomeAchievements();
+
             const undoBtn = document.getElementById('btn-undo');
             undoBtn.disabled = entries.length === 0;
+        }
+
+        function renderHomeAchievements() {
+            const listEl = document.getElementById('home-achievements-list');
+            const counterEl = document.getElementById('home-achievements-counter');
+            if (!listEl || !counterEl) return;
+
+            const unlocked = ACHIEVEMENT_DEFS.filter(def => Boolean(unlockedBadges[def.id]));
+            counterEl.textContent = `${unlocked.length} / ${ACHIEVEMENT_DEFS.length}`;
+
+            if (unlocked.length === 0) {
+                listEl.innerHTML = `<span class="text-xs text-slate-500">Пока нет — нажми «Устоял», чтобы открыть первую награду.</span>`;
+                return;
+            }
+
+            listEl.innerHTML = unlocked.map(def => `
+                <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                    ${def.title}
+                </span>
+            `).join('');
         }
 
         function setStatsPeriod(period) {
